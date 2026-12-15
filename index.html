@@ -668,7 +668,7 @@ function renderOutgoingForm(root, editId) {
 
   root.innerHTML =
     '<div class="flex items-center justify-between mb-5"><h1 class="text-lg font-semibold text-slate-900">تنظیم نامه ارسالی</h1><button onclick="go(\'outgoing\')" class="text-sm text-slate-500 hover:text-slate-700">بازگشت</button></div>' +
-    '<div class="max-w-2xl space-y-4">' +
+    '<div class="max-w-5xl space-y-4">' +
       '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">' +
         '<p class="text-xs font-semibold text-slate-500">مشخصات اصلی</p>' +
         '<div class="grid sm:grid-cols-2 gap-3">' +
@@ -924,16 +924,16 @@ function renderIncomingForm(root) {
   var contactOpts = (DB.contacts || []).map(function(c){ return '<option value="' + esc(c.name) + '">'; }).join('');
   root.innerHTML =
     '<div class="flex items-center justify-between mb-5"><h1 class="text-lg font-semibold text-slate-900">ثبت نامه دریافتی</h1><button onclick="go(\'incoming\')" class="text-sm text-slate-500">بازگشت</button></div>' +
-    '<div class="max-w-xl bg-white rounded-2xl border border-slate-200 p-5 space-y-4"><div><label class="block text-xs font-medium text-slate-600 mb-1">دبیرخانه صادرکننده / مقصد بایگانی</label><select id="in-issuer" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="basair">مجموعه تربیتی بصائر</option><option value="masjid">مسجد بینایی</option></select></div>' +
+    '<div class="max-w-5xl bg-white rounded-2xl border border-slate-200 p-5 space-y-4"><div class="grid sm:grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-600 mb-1">دبیرخانه صادرکننده / مقصد بایگانی</label><select id="in-issuer" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="basair">مجموعه تربیتی بصائر</option><option value="masjid">مسجد بینایی</option></select></div>' +
       '<div><label class="block text-xs font-medium text-slate-600 mb-1">فرستنده / سازمان <span class="text-rose-500">*</span></label>' +
-        '<div class="flex gap-2"><input id="in-sender" type="text" readonly placeholder="مخاطبی انتخاب نشده" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50"><button type="button" onclick="openRecordPicker(\'contact\',\'in-sender\')" class="shrink-0 px-3 rounded-xl border border-slate-200 text-sm">انتخاب مخاطب</button></div><input id="in-contact-id" type="hidden"></div>' +
+        '<div class="flex gap-2"><input id="in-sender" type="text" readonly placeholder="مخاطبی انتخاب نشده" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50"><button type="button" onclick="openRecordPicker(\'contact\',\'in-sender\')" class="shrink-0 px-3 rounded-xl border border-slate-200 text-sm">انتخاب مخاطب</button></div><input id="in-contact-id" type="hidden"></div></div>' +
       '<div class="grid sm:grid-cols-2 gap-3">' +
         '<div><label class="block text-xs font-medium text-slate-600 mb-1">شماره نامه مبدأ</label><input id="in-origin-no" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
         '<div><label class="block text-xs font-medium text-slate-600 mb-1">تاریخ دریافت <span class="text-rose-500">*</span></label><input id="in-date" type="text" value="' + todayJalali() + '" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div></div>' +
       '<div><label class="block text-xs font-medium text-slate-600 mb-1">پرونده مکاتباتی (اختیاری)</label><div class="flex gap-2"><input id="in-case" type="text" readonly placeholder="برای افزودن به پرونده قبلی انتخاب کنید؛ در غیر این صورت پرونده جدید ساخته می‌شود" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50"><button type="button" onclick="openRecordPicker(\'case\',\'in-case\')" class="px-3 rounded-xl border border-slate-200 text-sm">انتخاب پرونده</button></div><input id="in-case-id" type="hidden"><p class="text-[11px] text-slate-400 mt-1">با انتخاب پرونده، این نامه به همان مجموعه مکاتبات اضافه می‌شود.</p></div>' +
-      '<div><label class="block text-xs font-medium text-slate-600 mb-1">موضوع <span class="text-rose-500">*</span></label><input id="in-subject" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
+      '<div class="grid sm:grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-600 mb-1">موضوع <span class="text-rose-500">*</span></label><input id="in-subject" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
+      '<div><label class="block text-xs font-medium text-slate-600 mb-1">مهلت پاسخ</label><input id="in-deadline" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div></div>' +
       '<div><label class="block text-xs font-medium text-slate-600 mb-1">شرح خلاصه</label><textarea id="in-body" rows="3" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm resize-y"></textarea></div>' +
-      '<div><label class="block text-xs font-medium text-slate-600 mb-1">مهلت پاسخ</label><input id="in-deadline" type="text" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
       '<div><label class="block text-xs font-medium text-slate-600 mb-1">فایل اسکن نامه</label>' +
         '<div class="border-2 border-dashed border-slate-200 rounded-xl p-4 text-center">' +
           '<input type="file" id="in-file" accept=".pdf,image/*" class="hidden" onchange="addAttachments(this)">' +
@@ -1322,7 +1322,7 @@ function renderBackup(root) {
   var count = (DB.letters || []).length;
   root.innerHTML =
     '<h1 class="text-xl font-semibold text-slate-900 mb-5 hidden lg:block">پشتیبان‌گیری و بازیابی</h1>' +
-    '<div class="grid sm:grid-cols-2 gap-4 max-w-3xl">' +
+    '<div class="grid sm:grid-cols-2 gap-4 max-w-5xl">' +
       '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">' +
         '<h3 class="font-medium text-slate-900">تهیه پشتیبان</h3>' +
         '<p class="text-sm text-slate-500">' + count + ' نامه در سامانه · آخرین پشتیبان: ' + (DB.settings.lastBackupAt || '—') + '</p>' +
@@ -1467,9 +1467,9 @@ function importJSON(input) {
 function renderSettings(root) {
   root.innerHTML =
     '<h1 class="text-xl font-semibold text-slate-900 mb-5 hidden lg:block">تنظیمات</h1>' +
-    '<div class="max-w-lg space-y-4">' +
+    '<div class="max-w-5xl space-y-4">' +
       '<div class="bg-white rounded-2xl border border-slate-200 p-5">' +
-        '<h3 class="font-medium text-slate-900 mb-4">لوگوی سربرگ‌ها</h3><div class="space-y-5">' +
+        '<h3 class="font-medium text-slate-900 mb-4">لوگوی سربرگ‌ها</h3><div class="grid sm:grid-cols-2 gap-5">' +
           '<div class="flex items-center gap-4">' +
             '<div class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">' +
               (DB.settings.logoBasair ? '<img src="' + DB.settings.logoBasair + '" class="w-full h-full object-contain">' : '<span class="text-[10px] text-slate-400">بدون لوگو</span>') +
@@ -1589,9 +1589,9 @@ if(hint)hint.textContent=p?(p.role+(p.image?' · تصویر امضای ثبت‌
 if(p&&p.image&&ck&&!ck.checked&&re&&re.value===p.role&&window._askedSignatureFor!==n+':'+p.id){window._askedSignatureFor=n+':'+p.id;ck.checked=confirm('برای '+p.name+' ('+p.role+') تصویر امضای ثبت‌شده وجود دارد. در خروجی این نامه استفاده شود؟')}};
 var _lh=window.letterHTML;window.letterHTML=function(l){var h=_lh(l);if(l.type!=='out'||!l.useFooter)return h;var a=((l.issuer==='masjid'?DB.settings.addressMasjid:DB.settings.addressBasair)||'').trim();if(!a)return h;
 return h.replace(/<\/article>\s*$/,'<footer class="print-footer"><div><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg>'+esc(a)+'</div></footer></article>')};
-var _rs=window.renderSettings;window.renderSettings=function(root){_rs(root);var box=root.querySelector('.max-w-lg');if(!box)return;
-function ta(id,lbl,v){return '<label class="block text-xs font-medium text-slate-600 mb-3">'+lbl+'<textarea id="'+id+'" rows="2" placeholder="مثلاً: خیابان … ، کوچه … ، مسجد بینایی" class="block w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm leading-7">'+esc(v||'')+'</textarea></label>'}
-box.children[0].insertAdjacentHTML('afterend','<div class="bg-white rounded-2xl border border-slate-200 p-5"><h3 class="font-medium text-slate-900 mb-1">آدرس پاورقی نامه‌ها</h3><p class="text-xs text-slate-500 mb-4 leading-6">این آدرس پایین صفحه‌ی نامه‌های ارسالی چاپ می‌شود. اگر خالی بماند، پاورقی نمایش داده نمی‌شود.</p>'+ta('addr-basair','آدرس مجموعه تربیتی بصائر',DB.settings.addressBasair)+ta('addr-masjid','آدرس مسجد بینایی',DB.settings.addressMasjid)+'<button onclick="saveAddresses()" class="bg-primary-600 text-white text-sm font-medium px-4 py-2.5 rounded-xl">ذخیره آدرس‌ها</button></div>');box.insertAdjacentHTML('beforeend','<div class="rounded-2xl border-2 border-rose-200 bg-rose-50/60 p-5"><h3 class="font-semibold text-rose-700 mb-1">پاک‌سازی کامل داده‌ها</h3><p class="text-xs text-slate-600 mb-4 leading-6">همه‌ی نامه‌ها، پرونده‌ها، مخاطبان، امضاها و تنظیمات از این مرورگر پاک می‌شود و شماره‌گذاری از ابتدا شروع می‌شود. پیش از پاک‌سازی، به‌طور خودکار یک نسخه‌ی پشتیبان دانلود می‌شود.</p><button onclick="wipeAllData()" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl">پاک‌سازی کامل داده‌ها</button></div>')};
+var _rs=window.renderSettings;window.renderSettings=function(root){_rs(root);var box=root.querySelector('.max-w-5xl');if(!box)return;
+function ta(id,lbl,v){return '<label class="block text-xs font-medium text-slate-600">'+lbl+'<textarea id="'+id+'" rows="2" placeholder="مثلاً: خیابان … ، کوچه … ، مسجد بینایی" class="block w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm leading-7">'+esc(v||'')+'</textarea></label>'}
+box.children[0].insertAdjacentHTML('afterend','<div class="bg-white rounded-2xl border border-slate-200 p-5"><h3 class="font-medium text-slate-900 mb-1">آدرس پاورقی نامه‌ها</h3><p class="text-xs text-slate-500 mb-4 leading-6">این آدرس پایین صفحه‌ی نامه‌های ارسالی چاپ می‌شود. اگر خالی بماند، پاورقی نمایش داده نمی‌شود.</p><div class="grid sm:grid-cols-2 gap-4 mb-4">'+ta('addr-basair','آدرس مجموعه تربیتی بصائر',DB.settings.addressBasair)+ta('addr-masjid','آدرس مسجد بینایی',DB.settings.addressMasjid)+'</div><button onclick="saveAddresses()" class="bg-primary-600 text-white text-sm font-medium px-4 py-2.5 rounded-xl">ذخیره آدرس‌ها</button></div>');box.insertAdjacentHTML('beforeend','<div class="rounded-2xl border-2 border-rose-200 bg-rose-50/60 p-5"><h3 class="font-semibold text-rose-700 mb-1">پاک‌سازی کامل داده‌ها</h3><p class="text-xs text-slate-600 mb-4 leading-6">همه‌ی نامه‌ها، پرونده‌ها، مخاطبان، امضاها و تنظیمات از این مرورگر پاک می‌شود و شماره‌گذاری از ابتدا شروع می‌شود. پیش از پاک‌سازی، به‌طور خودکار یک نسخه‌ی پشتیبان دانلود می‌شود.</p><button onclick="wipeAllData()" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl">پاک‌سازی کامل داده‌ها</button></div>')};
 window.saveAddresses=function(){DB.settings.addressBasair=document.getElementById('addr-basair').value.trim();DB.settings.addressMasjid=document.getElementById('addr-masjid').value.trim();if(save(DB))toast('آدرس‌ها ذخیره شد')};
 })();
 </script>
