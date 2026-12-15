@@ -1,1 +1,0 @@
-# Dabir_khaneh_masjed
