@@ -1336,15 +1336,19 @@ function renderBackup(root) {
         '<button onclick="document.getElementById(\'import-json\').click()" class="w-full border-2 border-dashed border-slate-200 hover:border-primary-300 text-sm text-slate-600 py-4 rounded-xl">انتخاب فایل JSON</button></div></div>';
 }
 
-function exportJSON() {
+function downloadBackupFile(tag) {
   var blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = 'dabirkhaneh-backup-' + Date.now() + '.json';
+  a.download = 'dabirkhaneh-backup-' + (tag ? tag + '-' : '') + Date.now() + '.json';
   a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
   DB.settings.lastBackupAt = new Date().toLocaleString('fa-IR');
   save(DB);
+}
+
+function exportJSON() {
+  downloadBackupFile();
   toast('فایل JSON دانلود شد');
   go('backup');
 }
@@ -1587,7 +1591,7 @@ var _lh=window.letterHTML;window.letterHTML=function(l){var h=_lh(l);if(l.type!=
 return h.replace(/<\/article>\s*$/,'<footer class="print-footer"><div><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg>'+esc(a)+'</div></footer></article>')};
 var _rs=window.renderSettings;window.renderSettings=function(root){_rs(root);var box=root.querySelector('.max-w-lg');if(!box)return;
 function ta(id,lbl,v){return '<label class="block text-xs font-medium text-slate-600 mb-3">'+lbl+'<textarea id="'+id+'" rows="2" placeholder="مثلاً: خیابان … ، کوچه … ، مسجد بینایی" class="block w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm leading-7">'+esc(v||'')+'</textarea></label>'}
-box.children[0].insertAdjacentHTML('afterend','<div class="bg-white rounded-2xl border border-slate-200 p-5"><h3 class="font-medium text-slate-900 mb-1">آدرس پاورقی نامه‌ها</h3><p class="text-xs text-slate-500 mb-4 leading-6">این آدرس پایین صفحه‌ی نامه‌های ارسالی چاپ می‌شود. اگر خالی بماند، پاورقی نمایش داده نمی‌شود.</p>'+ta('addr-basair','آدرس مجموعه تربیتی بصائر',DB.settings.addressBasair)+ta('addr-masjid','آدرس مسجد بینایی',DB.settings.addressMasjid)+'<button onclick="saveAddresses()" class="bg-primary-600 text-white text-sm font-medium px-4 py-2.5 rounded-xl">ذخیره آدرس‌ها</button></div>')};
+box.children[0].insertAdjacentHTML('afterend','<div class="bg-white rounded-2xl border border-slate-200 p-5"><h3 class="font-medium text-slate-900 mb-1">آدرس پاورقی نامه‌ها</h3><p class="text-xs text-slate-500 mb-4 leading-6">این آدرس پایین صفحه‌ی نامه‌های ارسالی چاپ می‌شود. اگر خالی بماند، پاورقی نمایش داده نمی‌شود.</p>'+ta('addr-basair','آدرس مجموعه تربیتی بصائر',DB.settings.addressBasair)+ta('addr-masjid','آدرس مسجد بینایی',DB.settings.addressMasjid)+'<button onclick="saveAddresses()" class="bg-primary-600 text-white text-sm font-medium px-4 py-2.5 rounded-xl">ذخیره آدرس‌ها</button></div>');box.insertAdjacentHTML('beforeend','<div class="rounded-2xl border-2 border-rose-200 bg-rose-50/60 p-5"><h3 class="font-semibold text-rose-700 mb-1">پاک‌سازی کامل داده‌ها</h3><p class="text-xs text-slate-600 mb-4 leading-6">همه‌ی نامه‌ها، پرونده‌ها، مخاطبان، امضاها و تنظیمات از این مرورگر پاک می‌شود و شماره‌گذاری از ابتدا شروع می‌شود. پیش از پاک‌سازی، به‌طور خودکار یک نسخه‌ی پشتیبان دانلود می‌شود.</p><button onclick="wipeAllData()" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl">پاک‌سازی کامل داده‌ها</button></div>')};
 window.saveAddresses=function(){DB.settings.addressBasair=document.getElementById('addr-basair').value.trim();DB.settings.addressMasjid=document.getElementById('addr-masjid').value.trim();if(save(DB))toast('آدرس‌ها ذخیره شد')};
 })();
 </script>
@@ -1595,8 +1599,8 @@ window.saveAddresses=function(){DB.settings.addressBasair=document.getElementByI
 /* delete letters + footer opt-in */
 (function(){
 var TRASH='<svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>';
-window.askConfirm=function(title,msg,onYes){var o=document.createElement('div');o.className='cf-back';
-o.innerHTML='<div class="cf-card" role="alertdialog"><div class="cf-ic">'+TRASH.replace('w-[18px] h-[18px]','w-7 h-7')+'</div><h4>'+title+'</h4><p>'+msg+'</p><div class="cf-act"><button type="button" class="cf-no">انصراف</button><button type="button" class="cf-yes">بله، حذف شود</button></div></div>';
+window.askConfirm=function(title,msg,onYes,yes){var o=document.createElement('div');o.className='cf-back';
+o.innerHTML='<div class="cf-card" role="alertdialog"><div class="cf-ic">'+TRASH.replace('w-[18px] h-[18px]','w-7 h-7')+'</div><h4>'+title+'</h4><p>'+msg+'</p><div class="cf-act"><button type="button" class="cf-no">انصراف</button><button type="button" class="cf-yes">'+(yes||'بله، حذف شود')+'</button></div></div>';
 function close(){document.removeEventListener('keydown',k,true);o.remove()}
 function k(e){if(e.key==='Escape'){e.stopPropagation();close()}}
 o.addEventListener('click',function(e){if(e.target===o)close()});
@@ -1622,6 +1626,11 @@ window.removeSignatureProfile=viaConfirm(window.removeSignatureProfile,'حذف �
 window.removeSealProfile=viaConfirm(window.removeSealProfile,'حذف مهر',function(i){return delMsg('مهر عمومی','مهر عمومی '+(i+1))});
 window.removeLogo=viaConfirm(window.removeLogo,'حذف لوگو',function(w){return delMsg('لوگو',w==='basair'?'مجموعه تربیتی بصائر':'مسجد بینایی')});
 window.removeAttach=viaConfirm(window.removeAttach,'حذف پیوست',function(i){var a=formAttachments[i];return delMsg('پیوست',a&&a.name)});
+window.wipeAllData=function(){downloadBackupFile('auto-before-wipe');
+askConfirm('پاک‌سازی کامل داده‌ها','یک نسخه‌ی پشتیبان از اطلاعات فعلی به‌طور خودکار برای شما دانلود شد.<br>آیا مطمئنید که می‌خواهید <b>همه‌ی داده‌ها</b> (نامه‌ها، پرونده‌ها، مخاطبان، امضاها و تنظیمات) پاک شوند؟<br>پس از پاک‌سازی، شماره‌گذاری نامه‌ها و پرونده‌ها از ابتدا شروع می‌شود.<br>این کار قابل بازگشت نیست.',function(){
+try{Object.keys(localStorage).filter(function(k){return k.indexOf(STORE_KEY)===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){toast('پاک‌سازی ناموفق بود');return}
+DB=defaultData();window._replyToId=null;try{if(Array.isArray(formAttachments))formAttachments.length=0}catch(e){}
+populateGlobalYears();go('dashboard');toast('همه‌ی داده‌ها پاک شد؛ شماره‌گذاری از ابتدا آغاز می‌شود')},'بله، پاک شود')};
 var _go=window.go;window.go=function(p,a){window._pg=p;return _go(p,a)};
 var _rv=window.renderLetterView;window.renderLetterView=function(root,id){_rv(root,id);var a=root.querySelector('.flex.flex-wrap.gap-2');if(a&&DB.letters.some(function(x){return x.id===id}))a.insertAdjacentHTML('beforeend','<button onclick="deleteLetter(\''+id+'\')" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 bg-rose-50 hover:bg-rose-100 text-xs sm:text-sm">حذف</button>')};
 var content=document.getElementById('content');
