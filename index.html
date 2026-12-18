@@ -240,13 +240,36 @@ input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){bord
  line-height:1.9!important;font-size:10.5pt!important;direction:rtl!important;
 }
 #print-area img.letterhead-bg,.letter-preview img.letterhead-bg{max-width:none!important;max-height:none!important;width:100%!important;height:100%!important}\n.letterhead-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;z-index:0!important}
-.letter-meta-fields{position:absolute;z-index:1;top:64mm;right:13.5mm;left:13.5mm;height:8mm;display:flex;align-items:center;justify-content:space-between;font-size:9pt;font-weight:600;color:#28231a}
+/* ===== Fixed field positioning (Round 2) ===== */
+/* Basair: three fields under the title, centered */
+.letter-meta-fields{position:absolute;z-index:1;top:58mm;right:18mm;left:18mm;height:10mm;display:flex;align-items:center;justify-content:space-between;font-size:9pt;font-weight:600;color:#28231a}
 .letter-meta-fields span{display:block;text-align:center;white-space:nowrap;overflow:hidden}
-.letter-meta-fields .meta-number{width:29%}.letter-meta-fields .meta-date{width:29%}.letter-meta-fields .meta-attachment{width:29%}
+.letter-meta-fields .meta-number{width:30%}.letter-meta-fields .meta-date{width:30%}.letter-meta-fields .meta-attachment{width:30%}
 .letter-content{position:absolute;z-index:1;right:27mm;left:27mm;top:78mm;bottom:40mm;overflow:hidden;font-size:10.5pt;line-height:2;text-align:justify}
-.letterhead-masjid .letter-meta-fields{top:12mm;right:28mm;left:133mm;width:auto;height:17mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-around;font-size:8.5pt;gap:0}
-.letterhead-masjid .letter-meta-fields span{width:auto;text-align:right;min-width:28mm}
-.letterhead-masjid .letter-content{top:49mm;right:22mm;left:22mm;bottom:58mm}
+
+/* Masjid: values must sit next to the left-side labels (شماره / تاریخ / پیوست) */
+.letterhead-masjid .letter-meta-fields{
+  top:14mm;
+  right:auto;
+  left:14mm;
+  width:48mm;
+  height:22mm;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:space-between;
+  font-size:9pt;
+  gap:1mm;
+  padding-right:0;
+}
+.letterhead-masjid .letter-meta-fields span{
+  width:100%;
+  text-align:right;
+  min-width:0;
+  padding-right:2mm;
+}
+/* Content was too high – push it down so گیرنده / سازمان / موضوع sit in the correct place */
+.letterhead-masjid .letter-content{top:58mm;right:20mm;left:20mm;bottom:55mm}
 .letter-recipient{font-size:10pt;line-height:1.9;margin-bottom:5mm}
 .letter-recipient p{margin:0 0 1mm}
 .letter-salutation{margin:3mm 0 2mm;font-weight:500}
