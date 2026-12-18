@@ -264,9 +264,9 @@ input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){bord
 .letterhead-masjid .letter-meta-fields span{width:100%;height:auto;min-height:0;justify-content:flex-start;text-align:right;min-width:0;padding:0;white-space:nowrap;line-height:1.4;}
 /* Content pushed down ~2cm so گیرنده / سازمان / موضوع / body sit correctly */
 .letterhead-masjid .letter-content{top:72mm;right:20mm;left:20mm;bottom:52mm}
-/* نامه با قالب اختصاصی */
-.letterhead-free .letter-meta-fields{top:28mm}
-.letterhead-free .letter-content{top:42mm;bottom:40mm}
+/* نامه آزاد */
+.letterhead-free .letter-meta-fields{top:36mm}
+.letterhead-free .letter-content{top:50mm;bottom:40mm}
 .letterhead-free .basair-signature{bottom:20mm}
 .letter-recipient{font-size:10pt;line-height:1.9;margin-bottom:5mm}
 .letter-recipient p{margin:0 0 1mm}
@@ -323,25 +323,19 @@ input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){bord
 .letterhead-masjid .meta-number{transform:none!important}
 .letterhead-masjid .meta-date{transform:none!important}
 .letterhead-masjid .meta-attachment{transform:none!important}
-/* سربرگ اختصاصی با طراحی رسمی، مینیمال و چاپ‌پسند */
-.letterhead-free .free-letterhead-art{position:absolute;inset:0 0 auto;height:39mm;z-index:0;background:linear-gradient(115deg,#122c3a 0%,#1d4b50 58%,#2b665d 100%);overflow:hidden}
-.letterhead-free .free-head-orb{position:absolute;width:78mm;height:78mm;border:1px solid rgba(232,205,145,.35);border-radius:50%;left:-25mm;top:-48mm;box-shadow:0 0 0 8mm rgba(232,205,145,.05),0 0 0 16mm rgba(232,205,145,.035)}
-.letterhead-free .free-head-rule{position:absolute;left:0;right:0;bottom:0;height:1.4mm;background:linear-gradient(90deg,#d9bd7b,#f2e4bf,#d9bd7b)}
-.letterhead-free .free-header{position:absolute;z-index:1;top:7mm;right:16mm;left:16mm;height:27mm;display:flex;align-items:center;gap:7mm;color:#fff}
-.letterhead-free .free-logo-wrap,.letterhead-free .free-logo-placeholder{width:23mm;height:23mm;flex:0 0 23mm;border:1px solid rgba(255,255,255,.45);border-radius:4mm;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;padding:2mm}
+/* سربرگ نامه آزاد: مینیمال، رسمی و اداری */
+.letterhead-free .free-letterhead-art{position:absolute;inset:0 0 auto;height:32mm;z-index:0;background:#fff;border-bottom:1.2pt solid #1f2937}
+.letterhead-free .free-head-orb,.letterhead-free .free-head-rule,.letterhead-free .free-header-mark{display:none!important}
+.letterhead-free .free-header{position:absolute;z-index:1;top:8mm;right:16mm;left:16mm;height:20mm;display:flex;align-items:center;gap:5mm;color:#111}
+.letterhead-free .free-logo-wrap{width:18mm;height:18mm;flex:0 0 18mm;border:0;border-radius:0;background:transparent;display:flex;align-items:center;justify-content:center;padding:0}
 .letterhead-free .free-logo-wrap img{max-width:100%;max-height:100%;object-fit:contain}
-.letterhead-free .free-logo-placeholder{font-size:23pt;color:#e6d2a1}
+.letterhead-free .free-logo-placeholder{display:none}
 .letterhead-free .free-title-wrap{flex:1;text-align:right}
-.letterhead-free .free-kicker{font-size:7.5pt;letter-spacing:.5px;color:#e8d7ad;margin-bottom:1mm}
-.letterhead-free .free-title{font-size:16pt;font-weight:700;line-height:1.5;color:#fff}
-.letterhead-free .free-subtitle{font-size:8pt;color:#d6e5df;margin-top:1mm}
-.letterhead-free .free-header-mark{display:flex;gap:1.2mm;align-items:flex-end;height:17mm;opacity:.75}
-.letterhead-free .free-header-mark span{display:block;width:1.2mm;background:#e5cf9c;border-radius:2mm}
-.letterhead-free .free-header-mark span:nth-child(1){height:8mm}
-.letterhead-free .free-header-mark span:nth-child(2){height:13mm}
-.letterhead-free .free-header-mark span:nth-child(3){height:17mm}
-.letterhead-free .letter-meta-fields{top:43mm!important}
-.letterhead-free .letter-content{top:58mm!important}
+.letterhead-free .free-kicker,.letterhead-free .free-subtitle{display:none!important}
+.letterhead-free .free-title{font-size:14pt;font-weight:700;line-height:1.5;color:#111;letter-spacing:0}
+.letterhead-free .letter-meta-fields{top:36mm!important;right:16mm;left:16mm;height:auto;display:flex;align-items:flex-start;justify-content:space-between;font-size:9pt;font-weight:600;color:#111}
+.letterhead-free .letter-meta-fields span{width:33.333%;text-align:center}
+.letterhead-free .letter-content{top:50mm!important;bottom:40mm!important}
 .letterhead-free .basair-signature{bottom:20mm}
 #saved-letter-preview{min-width:0;overflow:auto!important;-webkit-overflow-scrolling:touch}
 #saved-letter-preview .print-letter{transform:none!important;transform-origin:top right}
@@ -531,7 +525,7 @@ let DB = load();
 DB.letters=(DB.letters||[]).map(function(l){if(!l.issuer)l.issuer='basair';if(l.number && !/^[بم]-/.test(l.number))l.number=(l.issuer==='masjid'?'م-':'ب-')+l.number;return l;});
 DB.cases=DB.cases||[];
 consolidateLegacyCases();
-if(DB.letters.length || DB.cases.length) save(DB);
+if(pruneEmptyCases() || DB.letters.length || DB.cases.length) save(DB);
 
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -556,7 +550,7 @@ function todayJalali() {
 
 function nextNumber(issuer) {
   issuer = issuer || 'basair';
-  // نامه با قالب اختصاصی شماره رسمی نمی‌گیرد
+  // نامه آزاد شماره رسمی نمی‌گیرد
   if (issuer === 'free') return null;
   var year = getCurrentYear();
   DB.settings = DB.settings || {};
@@ -797,11 +791,16 @@ function renderOutgoingForm(root, editId) {
         '<p class="text-xs font-semibold text-slate-500">مشخصات اصلی</p>' +
         '<div class="grid sm:grid-cols-2 gap-3">' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">صادرکننده <span class="text-rose-500">*</span></label>' +
-            '<select id="f-issuer" '+(letter&&letter.number?'disabled':'')+' onchange="toggleFooterOption()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">' +
+            '<select id="f-issuer" '+(letter&&letter.number?'disabled':'')+' onchange="toggleFooterOption();updateFreeLetterUI()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">' +
               '<option value="basair"' + ((letter && letter.issuer==='basair') || (!letter && (!replySource || (replySource.issuer!=='masjid'&&replySource.issuer!=='free')) )?' selected':'') + '>مجموعه تربیتی بصائر</option>' +
               '<option value="masjid"' + ((letter && letter.issuer==='masjid') || (!letter && replySource && replySource.issuer==='masjid')?' selected':'') + '>مسجد بینایی</option>' +
-              '<option value="free"' + ((letter && letter.issuer==='free') || (!letter && replySource && replySource.issuer==='free')?' selected':'') + '>نامه با قالب اختصاصی</option></select></div>' +
-          '<div id="f-free-logo-wrap" class="sm:col-span-2" style="display:none"><label class="block text-xs font-medium text-slate-600 mb-1">لوگوی این نامه (اختیاری)</label><input id="f-free-logo-data" type="hidden" value="' + esc(letter&&letter.freeLogo?letter.freeLogo:'') + '"><label class="flex items-center gap-3 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 cursor-pointer"><span class="text-xs text-primary-700 font-medium">انتخاب یا تغییر لوگو</span><span id="f-free-logo-name" class="text-[11px] text-slate-500">' + (letter&&letter.freeLogo?'لوگو بارگذاری شده است':'PNG یا JPG · حداکثر ۲ مگابایت') + '</span><input type="file" accept="image/*" class="hidden" onchange="uploadFreeLogo(this)"></label></div>' +
+              '<option value="free"' + ((letter && letter.issuer==='free') || (!letter && replySource && replySource.issuer==='free')?' selected':'') + '>نامه آزاد</option></select></div>' +
+          '<div id="f-free-banner" class="sm:col-span-2" style="display:none"><div class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs leading-7 text-amber-900"><b class="block text-amber-800 mb-1">توجه درباره نامه آزاد</b>این نامه شماره ثبت سامانه‌ای دریافت نمی‌کند، در شماره‌گذاری رسمی قرار نمی‌گیرد و برای آن پرونده مکاتباتی تشکیل نمی‌شود. عنوان و شماره سربرگ را خودتان وارد کنید.</div></div>' +
+          '<div id="f-free-logo-wrap" class="sm:col-span-2 space-y-3" style="display:none">' +
+            '<div><label class="block text-xs font-medium text-slate-600 mb-1">عنوان سربرگ (نام نهاد / سازمان)</label><input id="f-free-title" type="text" value="' + esc(letter&&letter.freeTitle?letter.freeTitle:'') + '" placeholder="مثلاً کانون فرهنگی ..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
+            '<div><label class="block text-xs font-medium text-slate-600 mb-1">سربرگ نامه (شماره ثبت دستی)</label><input id="f-free-header" type="text" value="' + esc(letter&&letter.freeHeader?letter.freeHeader:'') + '" placeholder="شماره‌ای که باید روی سربرگ چاپ شود" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
+            '<div><label class="block text-xs font-medium text-slate-600 mb-1">لوگوی این نامه (اختیاری)</label><input id="f-free-logo-data" type="hidden" value="' + esc(letter&&letter.freeLogo?letter.freeLogo:'') + '"><label class="flex items-center gap-3 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50 cursor-pointer"><span class="text-xs text-primary-700 font-medium">انتخاب یا تغییر لوگو</span><span id="f-free-logo-name" class="text-[11px] text-slate-500">' + (letter&&letter.freeLogo?'لوگو بارگذاری شده است':'PNG یا JPG · حداکثر ۲ مگابایت') + '</span><input type="file" accept="image/*" class="hidden" onchange="uploadFreeLogo(this)"></label></div>' +
+          '</div>' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">تاریخ <span class="text-rose-500">*</span></label>' +
             '<input id="f-date" type="text" value="' + esc(letter && letter.date ? letter.date : todayJalali()) + '" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
           '<div class="sm:col-span-2"><label class="block text-xs font-medium text-slate-600 mb-1">گیرنده / سازمان <span class="text-rose-500">*</span></label>' +
@@ -816,7 +815,7 @@ function renderOutgoingForm(root, editId) {
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">نام مخاطب</label><input id="f-person" type="text" value="' + esc(letter && letter.person ? letter.person : (replyContact ? (replyContact.person || '') : '')) + '" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">سمت</label><input id="f-role" type="text" value="' + esc(letter && letter.role ? letter.role : (replyContact ? (replyContact.role || '') : '')) + '" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">فوریت</label><select id="f-urgency" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white"><option value="normal">عادی</option><option value="urgent">فوری</option><option value="very">خیلی فوری</option></select></div>' +
-          '<div><label class="block text-xs font-medium text-slate-600 mb-1">پرونده مکاتباتی</label><div class="flex gap-2"><input id="f-case" type="text" readonly value="' + esc(caseDisplayName(letter && letter.caseId ? letter.caseId : (replySource ? replySource.caseId : ''))) + '" placeholder="برای اتصال به پرونده قبلی انتخاب کنید؛ در غیر این صورت پرونده جدید ساخته می‌شود" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50"><button type="button" onclick="openRecordPicker(\'case\',\'f-case\')" class="px-3 rounded-xl border border-slate-200 text-sm">انتخاب پرونده</button></div><input id="f-case-id" type="hidden" value="' + esc(letter && letter.caseId ? letter.caseId : (replySource ? replySource.caseId || '' : '')) + '"><p class="text-[11px] text-slate-400 mt-1">همه نامه‌های این پرونده، از جمله مکاتبات بعدی، در یک سابقه نگهداری می‌شوند.</p></div>' +
+          '<div id="f-case-wrap"><label class="block text-xs font-medium text-slate-600 mb-1">پرونده مکاتباتی</label><div class="flex gap-2"><input id="f-case" type="text" readonly value="' + esc(caseDisplayName(letter && letter.caseId ? letter.caseId : (replySource ? replySource.caseId : ''))) + '" placeholder="برای اتصال به پرونده قبلی انتخاب کنید؛ در غیر این صورت پرونده جدید ساخته می‌شود" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50"><button type="button" onclick="openRecordPicker(\'case\',\'f-case\')" class="px-3 rounded-xl border border-slate-200 text-sm">انتخاب پرونده</button></div><input id="f-case-id" type="hidden" value="' + esc(letter && letter.caseId ? letter.caseId : (replySource ? replySource.caseId || '' : '')) + '"><p class="text-[11px] text-slate-400 mt-1">همه نامه‌های این پرونده، از جمله مکاتبات بعدی، در یک سابقه نگهداری می‌شوند.</p></div>' +
         '</div></div>' +
       '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">' +
         '<p class="text-xs font-semibold text-slate-500">متن نامه</p>' +
@@ -824,15 +823,16 @@ function renderOutgoingForm(root, editId) {
         '<textarea id="f-body" rows="8" placeholder="متن اصلی نامه..." class="w-full px-3 py-3 rounded-xl border border-slate-200 text-sm leading-7 resize-y">' + esc(letter && letter.body ? letter.body : '') + '</textarea></div>' +
       '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">' +
         '<p class="text-xs font-semibold text-slate-500">امضا و مهر</p>' +
-        '<div class="grid sm:grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده اول</label><input id="f-signer" list="signature-roles" type="text" value="' + esc(letter && letter.signer ? letter.signer : '') + '" oninput="syncSignerProfile(1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده اول</label><input id="f-signer-role" type="text" list="signature-role-options" value="' + esc(letter && letter.signerRole ? letter.signerRole : '') + '" onchange="askDigitalSignature(1)" oninput="syncSignerProfile(1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div class="sm:col-span-2 flex flex-wrap items-center gap-3"><label class="text-xs flex items-center gap-2"><input id="f-use-digital" type="checkbox" '+(letter&&letter.useDigitalSignature?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده</label><span id="f-digital-hint" class="text-[11px] text-slate-500"></span></div><div id="signer-two" class="sm:col-span-2 grid sm:grid-cols-2 gap-3 '+(formSig>1?'':'hidden')+'"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده دوم</label><input id="f-signer2" type="text" value="'+esc(letter&&letter.signers&&letter.signers[1]?letter.signers[1].name:'')+'" oninput="syncSignerProfile(2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده دوم</label><input id="f-signer-role2" type="text" list="signature-role-options" value="'+esc(letter&&letter.signers&&letter.signers[1]?letter.signers[1].role:'')+'" onchange="askDigitalSignature(2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><label class="sm:col-span-2 text-xs flex items-center gap-2"><input id="f-use-digital2" type="checkbox" '+(letter&&letter.signers&&letter.signers[1]&&letter.signers[1].useDigital?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده امضاکننده دوم</label></div><datalist id="signature-roles">'+(DB.settings.signatureProfiles||[]).map(function(x){return '<option value="'+esc(x.name)+'">';}).join('')+'</datalist><datalist id="signature-role-options">'+(DB.settings.signatureProfiles||[]).map(function(x){return '<option value="'+esc(x.role)+'">';}).join('')+'</datalist></div>' +
-        '<label class="text-xs flex items-center gap-2"><input id="f-use-digital-seal" type="checkbox" '+(letter&&letter.useDigitalSeal?'checked':'')+'> استفاده از تصویر مهر ثبت‌شده</label>' +
+        '<div class="grid sm:grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده اول</label><input id="f-signer" list="signature-roles" type="text" value="' + esc(letter && letter.signer ? letter.signer : '') + '" oninput="syncSignerProfile(1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده اول</label><input id="f-signer-role" type="text" list="signature-role-options" value="' + esc(letter && letter.signerRole ? letter.signerRole : '') + '" onchange="askDigitalSignature(1)" oninput="syncSignerProfile(1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div class="sm:col-span-2 flex flex-wrap items-center gap-3"><label class="text-xs flex items-center gap-2"><input id="f-use-digital" type="checkbox" '+(letter&&letter.useDigitalSignature?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده</label><span id="f-digital-hint" class="text-[11px] text-slate-500"></span></div><div id="signer-two" class="sm:col-span-2 grid sm:grid-cols-2 gap-3 '+(formSig>1?'':'hidden')+'"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده دوم</label><input id="f-signer2" type="text" value="'+esc(letter&&letter.signers&&letter.signers[1]?letter.signers[1].name:'')+'" oninput="syncSignerProfile(2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده دوم</label><input id="f-signer-role2" type="text" list="signature-role-options" value="'+esc(letter&&letter.signers&&letter.signers[1]?letter.signers[1].role:'')+'" onchange="askDigitalSignature(2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><label class="sm:col-span-2 text-xs flex items-center gap-2"><input id="f-use-digital2" type="checkbox" '+(letter&&letter.signers&&letter.signers[1]&&letter.signers[1].useDigital?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده امضاکننده دوم</label></div><div id="signer-three" class="sm:col-span-2 grid sm:grid-cols-2 gap-3 '+(formSig>2?'':'hidden')+'"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده سوم</label><input id="f-signer3" type="text" value="'+esc(letter&&letter.signers&&letter.signers[2]?letter.signers[2].name:'')+'" oninput="syncSignerProfile(3)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده سوم</label><input id="f-signer-role3" type="text" list="signature-role-options" value="'+esc(letter&&letter.signers&&letter.signers[2]?letter.signers[2].role:'')+'" onchange="askDigitalSignature(3)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><label class="sm:col-span-2 text-xs flex items-center gap-2"><input id="f-use-digital3" type="checkbox" '+(letter&&letter.signers&&letter.signers[2]&&letter.signers[2].useDigital?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده برای امضاکننده سوم</label></div>' +
+        '<div id="signer-four" class="sm:col-span-2 grid sm:grid-cols-2 gap-3 '+(formSig>3?'':'hidden')+'"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده چهارم</label><input id="f-signer4" type="text" value="'+esc(letter&&letter.signers&&letter.signers[3]?letter.signers[3].name:'')+'" oninput="syncSignerProfile(4)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده چهارم</label><input id="f-signer-role4" type="text" list="signature-role-options" value="'+esc(letter&&letter.signers&&letter.signers[3]?letter.signers[3].role:'')+'" onchange="askDigitalSignature(4)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><label class="sm:col-span-2 text-xs flex items-center gap-2"><input id="f-use-digital4" type="checkbox" '+(letter&&letter.signers&&letter.signers[3]&&letter.signers[3].useDigital?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده برای امضاکننده چهارم</label></div><datalist id="signature-roles">'+(DB.settings.signatureProfiles||[]).map(function(x){return '<option value="'+esc(x.name)+'">';}).join('')+'</datalist><datalist id="signature-role-options">'+(DB.settings.signatureProfiles||[]).map(function(x){return '<option value="'+esc(x.role)+'">';}).join('')+'</datalist></div>' +
+        '<label id="f-digital-seal-wrap" class="text-xs flex items-center gap-2" style="display:none"><input id="f-use-digital-seal" type="checkbox" '+(letter&&letter.useDigitalSeal?'checked':'')+'> استفاده از تصویر مهر ثبت‌شده</label>' +
         '<label id="f-footer-wrap" class="text-xs flex items-center gap-2" style="display:none"><input id="f-use-footer" type="checkbox" onchange="if(this.checked)checkFooterAddr()" '+(letter&&letter.useFooter?'checked':'')+'> افزودن پانویس (آدرس و شماره تماس)</label>' +
         '<div class="flex gap-8">' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1.5">تعداد امضا</label><div class="flex items-center gap-2">' +
             '<button type="button" onclick="changeCount(\'sig\',-1)" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-lg leading-none">−</button>' +
             '<span id="sig-count" class="w-8 text-center font-semibold text-sm">' + formSig + '</span>' +
             '<button type="button" onclick="changeCount(\'sig\',1)" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-lg leading-none">+</button></div></div>' +
-          '<div><label class="block text-xs font-medium text-slate-600 mb-1.5">تعداد مهر</label><div class="flex items-center gap-2">' +
+          '<div id="f-seal-count-wrap" style="display:none"><label class="block text-xs font-medium text-slate-600 mb-1.5">تعداد مهر</label><div class="flex items-center gap-2">' +
             '<button type="button" onclick="changeCount(\'seal\',-1)" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-lg leading-none">−</button>' +
             '<span id="seal-count" class="w-8 text-center font-semibold text-sm">' + formSeal + '</span>' +
             '<button type="button" onclick="changeCount(\'seal\',1)" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-lg leading-none">+</button></div></div>' +
@@ -854,16 +854,19 @@ function renderOutgoingForm(root, editId) {
   attachDatePicker('f-date');
   renderAttachList();
   if (typeof toggleFooterOption === 'function') toggleFooterOption();
+  if (typeof updateFreeLetterUI === 'function') updateFreeLetterUI();
 }
 
 function changeCount(type, delta) {
   if (type === 'sig') {
-    formSig = Math.max(1, Math.min(5, formSig + delta));
+    formSig = Math.max(1, Math.min(4, formSig + delta));
     document.getElementById('sig-count').textContent = formSig;
     var second=document.getElementById('signer-two'); if(second) second.classList.toggle('hidden',formSig<2);
+    var third=document.getElementById('signer-three'); if(third) third.classList.toggle('hidden',formSig<3);
+    var fourth=document.getElementById('signer-four'); if(fourth) fourth.classList.toggle('hidden',formSig<4);
   } else {
-    formSeal = Math.max(0, Math.min(5, formSeal + delta));
-    document.getElementById('seal-count').textContent = formSeal;
+    formSeal = Math.max(0, Math.min(3, formSeal + delta));
+    var sc=document.getElementById('seal-count'); if(sc) sc.textContent = formSeal;
   }
 }
 
@@ -903,6 +906,8 @@ function collectOutgoingForm() {
   return {
     issuer: document.getElementById('f-issuer').value,
     freeLogo: (document.getElementById('f-free-logo-data')||{}).value || '',
+    freeTitle: (document.getElementById('f-free-title')||{}).value ? document.getElementById('f-free-title').value.trim() : '',
+    freeHeader: (document.getElementById('f-free-header')||{}).value ? document.getElementById('f-free-header').value.trim() : '',
     date: document.getElementById('f-date').value.trim(),
     receiver: document.getElementById('f-receiver').value.trim(),
     contactId: (document.getElementById('f-contact-id') && document.getElementById('f-contact-id').value) || (DB.contacts || []).find(function(c){ return c.name === document.getElementById('f-receiver').value.trim(); })?.id || null,
@@ -919,7 +924,7 @@ function collectOutgoingForm() {
     body: document.getElementById('f-body').value.trim(),
     signer: document.getElementById('f-signer').value.trim(),
     signerRole: document.getElementById('f-signer-role') ? document.getElementById('f-signer-role').value.trim() : '',
-    signers: [{name:document.getElementById('f-signer').value.trim(),role:document.getElementById('f-signer-role')?document.getElementById('f-signer-role').value.trim():'',useDigital:!!(document.getElementById('f-use-digital')&&document.getElementById('f-use-digital').checked)}, {name:document.getElementById('f-signer2')?document.getElementById('f-signer2').value.trim():'',role:document.getElementById('f-signer-role2')?document.getElementById('f-signer-role2').value.trim():'',useDigital:!!(document.getElementById('f-use-digital2')&&document.getElementById('f-use-digital2').checked)}].slice(0,formSig),
+    signers: [{name:document.getElementById('f-signer').value.trim(),role:document.getElementById('f-signer-role')?document.getElementById('f-signer-role').value.trim():'',useDigital:!!(document.getElementById('f-use-digital')&&document.getElementById('f-use-digital').checked)}, {name:document.getElementById('f-signer2')?document.getElementById('f-signer2').value.trim():'',role:document.getElementById('f-signer-role2')?document.getElementById('f-signer-role2').value.trim():'',useDigital:!!(document.getElementById('f-use-digital2')&&document.getElementById('f-use-digital2').checked)}, {name:document.getElementById('f-signer3')?document.getElementById('f-signer3').value.trim():'',role:document.getElementById('f-signer-role3')?document.getElementById('f-signer-role3').value.trim():'',useDigital:!!(document.getElementById('f-use-digital3')&&document.getElementById('f-use-digital3').checked)}, {name:document.getElementById('f-signer4')?document.getElementById('f-signer4').value.trim():'',role:document.getElementById('f-signer-role4')?document.getElementById('f-signer-role4').value.trim():'',useDigital:!!(document.getElementById('f-use-digital4')&&document.getElementById('f-use-digital4').checked)}].slice(0,formSig),
     useDigitalSignature: !!(document.getElementById('f-use-digital')&&document.getElementById('f-use-digital').checked),
     sigCount: formSig,
     sealCount: formSeal,
@@ -942,7 +947,22 @@ function caseDisplayName(caseId){
   var c=(DB.cases||[]).find(function(x){return x.id===caseId;});
   return c ? (caseNo(c)+' · '+(c.subject||'پرونده بدون عنوان')) : '';
 }
+
+function pruneEmptyCases(){
+  DB.cases=DB.cases||[];
+  DB.cases.forEach(function(c){
+    c.letterIds=(c.letterIds||[]).filter(function(id){return DB.letters.some(function(l){return l.id===id;});});
+  });
+  var before=DB.cases.length;
+  DB.cases=DB.cases.filter(function(c){
+    var hasByCaseId=DB.letters.some(function(x){return x.caseId===c.id;});
+    var hasByLetterIds=(c.letterIds||[]).length>0;
+    return hasByCaseId||hasByLetterIds;
+  });
+  return before!==DB.cases.length;
+}
 function ensureLetterCase(letter){
+  if(!letter || letter.issuer==='free') return null;
   DB.cases=DB.cases||[];DB.settings.caseCounters=DB.settings.caseCounters||{};
   var issuer=letter.issuer||'basair';
   if(letter.caseId){var chosen=DB.cases.find(function(c){return c.id===letter.caseId && (c.issuer||'basair')===issuer;});if(chosen)return chosen;letter.caseId=null;}
@@ -953,6 +973,7 @@ function ensureLetterCase(letter){
   DB.cases.push(c);letter.caseId=c.id;return c;
 }
 function linkLetterToCase(letter){
+  if(!letter || letter.issuer==='free'){letter&&(letter.caseId=null);return null;}
   var c=ensureLetterCase(letter);
   (DB.cases||[]).forEach(function(other){if(!c||other.id!==c.id)other.letterIds=(other.letterIds||[]).filter(function(id){return id!==letter.id;});});
   if(c){if(!c.subject||c.subject==='پرونده بدون عنوان')c.subject=letter.subject||c.subject||'پرونده بدون عنوان';c.issuer=letter.issuer||c.issuer;c.letterIds=c.letterIds||[];if(c.letterIds.indexOf(letter.id)<0)c.letterIds.push(letter.id);assignCaseNumber(c);}
@@ -1002,9 +1023,16 @@ function saveOutgoing(final) {
     DB.letters.push(letter);
   }
   letter.issuer = data.issuer || letter.issuer || 'basair';
-  if (!letter.caseId) ensureLetterCase(letter);
+  if (letter.issuer === 'free') {
+    letter.caseId = null;
+    letter.number = null;
+    letter.freeTitle = data.freeTitle || '';
+    letter.freeHeader = data.freeHeader || '';
+  } else {
+    if (!letter.caseId) ensureLetterCase(letter);
+  }
   if (final) {
-    if (!letter.number) letter.number = nextNumber(letter.issuer || 'basair');
+    if (letter.issuer !== 'free' && !letter.number) letter.number = nextNumber(letter.issuer || 'basair');
     letter.status = 'issued';
     letter.issuedAt = Date.now();
   } else {
@@ -1014,7 +1042,7 @@ function saveOutgoing(final) {
     var source = DB.letters.find(function(x){ return x.id === letter.replyToId && x.type === 'in'; });
     if (source) { source.status = 'replied'; source.replyLetterId = letter.id; source.threadId = source.threadId || letter.threadId || source.id; }
   }
-  linkLetterToCase(letter);
+  if (letter.issuer !== 'free') linkLetterToCase(letter);
   if (!save(DB)) return;
   window._replyToId = null;
   toast(final ? 'نامه صادر و ثبت شد' : 'پیش‌نویس ذخیره شد');
@@ -1114,8 +1142,8 @@ function letterHTML(l) {
   var isOut = l.type === 'out';
   var isMasjid = l.issuer === 'masjid';
   var isFree = l.issuer === 'free';
-  var issuerName = isMasjid ? 'مسجد بینایی' : (isFree ? 'نامه با قالب اختصاصی' : 'مجموعه فرهنگی هنری بصائر');
-  var number = isFree ? (l.number || '—') : (l.number ? formatNumber(l) : 'پیش‌نویس');
+  var issuerName = isMasjid ? 'مسجد بینایی' : (isFree ? 'نامه آزاد' : 'مجموعه فرهنگی هنری بصائر');
+  var number = isFree ? ((l.freeHeader || l.number || '').trim() || '—') : (l.number ? formatNumber(l) : 'پیش‌نویس');
   var attachments = Array.isArray(l.attachments) ? l.attachments : [];
   var signerRows = Array.isArray(l.signers) && l.signers.length ? l.signers : [{name:l.signer||'',role:l.signerRole||'',useDigital:l.useDigitalSignature}];
   var sigs = Math.max(1, l.sigCount || 1);
@@ -1124,15 +1152,19 @@ function letterHTML(l) {
   if (!isFree && LETTERHEAD_IMAGES[isMasjid ? 'masjid' : 'basair']) {
     html += '<img class="letterhead-bg" src="' + LETTERHEAD_IMAGES[isMasjid ? 'masjid' : 'basair'] + '" alt="">';
   } else if (isFree) {
-    html += '<div class="free-letterhead-art" aria-hidden="true"><span class="free-head-orb"></span><span class="free-head-rule"></span></div>';
+    html += '<div class="free-letterhead-art" aria-hidden="true"></div>';
     html += '<div class="free-header">' +
-      (l.freeLogo ? '<div class="free-logo-wrap"><img src="'+l.freeLogo+'" alt="لوگو"></div>' : '<div class="free-logo-placeholder">✦</div>') +
-      '<div class="free-title-wrap"><div class="free-kicker">مکاتبات رسمی</div><div class="free-title">' + esc(l.freeTitle || 'نامه با قالب اختصاصی') + '</div><div class="free-subtitle">نامه اداری</div></div>' +
-      '<div class="free-header-mark"><span></span><span></span><span></span></div></div>';
+      (l.freeLogo ? '<div class="free-logo-wrap"><img src="'+l.freeLogo+'" alt="لوگو"></div>' : '') +
+      '<div class="free-title-wrap"><div class="free-title">' + esc(l.freeTitle || '') + '</div></div></div>';
   }
   html += '<div class="letter-meta-fields">';
   if (isMasjid) {
     html += '<span class="meta-number">شماره: ' + esc(number) + '</span>';
+    html += '<span class="meta-date">تاریخ: ' + esc(l.date || '—') + '</span>';
+    html += '<span class="meta-attachment">پیوست: ' + (attachments.length ? 'دارد' : 'ندارد') + '</span>';
+  } else if (isFree) {
+    var freeNo = (l.freeHeader || l.number || '').trim() || '—';
+    html += '<span class="meta-number">شماره: ' + esc(freeNo) + '</span>';
     html += '<span class="meta-date">تاریخ: ' + esc(l.date || '—') + '</span>';
     html += '<span class="meta-attachment">پیوست: ' + (attachments.length ? 'دارد' : 'ندارد') + '</span>';
   } else {
@@ -1176,7 +1208,7 @@ function letterHTML(l) {
         // نام و سمت بالاتر از محل امضا
         html += '<div class="letter-signer"><b>' + esc(sg2.name || 'امضاکننده') + '</b>' + (sg2.role?'<span>'+esc(sg2.role)+'</span>':'') + (sigImg2?'<img src="'+sigImg2+'" alt="امضا">':'<i></i>') + '</div>';
       }
-      if (l.useDigitalSeal && (DB.settings.sealProfiles||[]).length) {
+      if (isFree && l.useDigitalSeal && (DB.settings.sealProfiles||[]).length) {
         var seal=(DB.settings.sealProfiles||[])[0];
         if(seal&&seal.image) html += '<img class="letter-seal" src="'+seal.image+'" alt="مهر">';
       }
@@ -1778,23 +1810,47 @@ function k(e){if(e.key==='Escape'){e.stopPropagation();close()}}
 o.addEventListener('click',function(e){if(e.target===o)close()});
 o.querySelector('.cf-no').onclick=close;o.querySelector('.cf-yes').onclick=function(){close();onYes()};
 document.addEventListener('keydown',k,true);document.body.appendChild(o);o.querySelector('.cf-no').focus()};
-function caseNote(l){var c=(DB.cases||[]).find(function(x){return x.id===l.caseId});if(!c||DB.letters.some(function(x){return x.id!==l.id&&x.caseId===c.id}))return '';return 'این تنها نامه‌ی پرونده‌ی «'+esc(c.subject||'بدون عنوان')+'» است؛ پرونده هم حذف می‌شود.'+(c.number?' کد پرونده ('+esc(c.number)+') دوباره استفاده نمی‌شود.':'')}
+function caseNote(l){var c=(DB.cases||[]).find(function(x){return x.id===l.caseId});if(!c||DB.letters.some(function(x){return x.id!==l.id&&x.caseId===c.id}))return '';return 'این تنها نامه‌ی پرونده‌ی «'+esc(c.subject||'بدون عنوان')+'» است؛ پرونده هم از فهرست حذف می‌شود.'+(c.number?' کد پرونده ('+esc(c.number)+') مصرف‌شده می‌ماند و دوباره صادر نمی‌شود.':' این پرونده هنوز شماره ثبت نگرفته است.')}
 window.caseNo=function(c){return (c&&c.number)||'بدون کد'};
 window.assignCaseNumber=function(c){if(!c||c.number)return;if(!DB.letters.some(function(l){return l.caseId===c.id&&l.status!=='draft'}))return;var is=c.issuer||'basair',y=getCurrentYear(),k=is+':'+y;DB.settings.caseCounters=DB.settings.caseCounters||{};DB.settings.caseCounters[k]=(DB.settings.caseCounters[k]||0)+1;c.number=(is==='masjid'?'PM-':'PB-')+y+'-'+String(DB.settings.caseCounters[k]).padStart(5,'0')};
 window.deleteLetter=function(id){var l=DB.letters.find(function(x){return x.id===id});if(!l)return;
-var who=(l.number?formatNumber(l)+' — ':'')+(l.subject||'بدون موضوع'),note=l.number?'شماره‌ی این نامه با قالب اختصاصی نمی‌شود و شماره‌گذاری طبق روال ادامه می‌یابد.':'';
+var who=(l.number?formatNumber(l)+' — ':'')+(l.subject||'بدون موضوع'),note=l.number?'شماره‌ی این نامه آزاد نمی‌شود و شماره‌گذاری طبق روال ادامه می‌یابد.':'';
 askConfirm('حذف نامه',delMsg('نامه',who,[note,caseNote(l)].filter(Boolean).join('<br>')),function(){
 DB.letters=DB.letters.filter(function(x){return x.id!==id});
-(DB.cases||[]).forEach(function(c){c.letterIds=(c.letterIds||[]).filter(function(x){return x!==id})});
-DB.cases=(DB.cases||[]).filter(function(c){return c.id!==l.caseId||DB.letters.some(function(x){return x.caseId===c.id})});
 DB.letters.forEach(function(x){if(x.replyLetterId===id){x.replyLetterId=null;if(x.status==='replied')x.status='need_reply'}if(x.replyToId===id)x.replyToId=null;if(x.relatedLetterId===id)x.relatedLetterId=null});
 if(window._replyToId===id)window._replyToId=null;
+/* پاک‌سازی ارجاع نامه از پرونده‌ها و حذف پرونده‌های خالی از فهرست */
+(DB.cases||[]).forEach(function(c){
+  c.letterIds=(c.letterIds||[]).filter(function(x){return x!==id && DB.letters.some(function(L){return L.id===x;});});
+});
+DB.cases=(DB.cases||[]).filter(function(c){
+  var hasByCaseId=DB.letters.some(function(x){return x.caseId===c.id;});
+  var hasByLetterIds=(c.letterIds||[]).some(function(lid){return DB.letters.some(function(x){return x.id===lid;});});
+  return hasByCaseId||hasByLetterIds;
+});
 if(save(DB)){toast('نامه حذف شد');go(l.type==='out'?'outgoing':'incoming')}})};
-window.toggleFooterOption=function(){
+window.
+window.updateFreeLetterUI=function(){
+  var sel=document.getElementById('f-issuer'); if(!sel) return;
+  var isFree=sel.value==='free';
+  var banner=document.getElementById('f-free-banner'); if(banner) banner.style.display=isFree?'block':'none';
+  var logoWrap=document.getElementById('f-free-logo-wrap'); if(logoWrap) logoWrap.style.display=isFree?'block':'none';
+  var sealWrap=document.getElementById('f-seal-count-wrap'); if(sealWrap) sealWrap.style.display=isFree?'block':'none';
+  var dseal=document.getElementById('f-digital-seal-wrap'); if(dseal) dseal.style.display=isFree?'flex':'none';
+  var caseWrap=document.getElementById('f-case-wrap'); if(caseWrap) caseWrap.style.display=isFree?'none':'block';
+  if(!isFree){
+    var ck=document.getElementById('f-use-digital-seal'); if(ck) ck.checked=false;
+    formSeal=0; var sc=document.getElementById('seal-count'); if(sc) sc.textContent=formSeal;
+  } else if(formSeal<1){
+    formSeal=1; var sc2=document.getElementById('seal-count'); if(sc2) sc2.textContent=formSeal;
+  }
+};
+toggleFooterOption=function(){
  var wrap=document.getElementById('f-footer-wrap'),logoWrap=document.getElementById('f-free-logo-wrap'),sel=document.getElementById('f-issuer');
  if(!sel)return;var isMasjid=sel.value==='masjid',isFree=sel.value==='free';
  if(wrap)wrap.style.display=isMasjid?'flex':'none';if(logoWrap)logoWrap.style.display=isFree?'block':'none';
  if(!isMasjid){var ck=document.getElementById('f-use-footer');if(ck)ck.checked=false;}
+ if(typeof updateFreeLetterUI==='function') updateFreeLetterUI();
 };
 window.uploadFreeLogo=function(input){var f=input.files&&input.files[0];if(!f)return;if(f.size>2*1024*1024){toast('حجم لوگو حداکثر ۲ مگابایت باشد');input.value='';return;}readFileAsDataURL(f).then(function(data){var h=document.getElementById('f-free-logo-data'),n=document.getElementById('f-free-logo-name');if(h)h.value=data;if(n)n.textContent=f.name+' · بارگذاری شد';});};
 window.checkFooterAddr=function(){var a=(DB.settings.addressMasjid||'').trim(),p=(DB.settings.phoneMasjid||'').trim();if(!a&&!p)toast('هنوز آدرس یا شماره تماسی برای پانویس در تنظیمات ثبت نشده است')};
