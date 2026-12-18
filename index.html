@@ -282,7 +282,7 @@ input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){bord
 .letter-signer i,.signature-space{display:block;width:35mm;height:12mm}
 .letter-signer b,.masjid-signature b{display:block}
 .letter-seal{width:20mm;height:20mm;object-fit:contain}
-.masjid-signature{right:25mm;left:auto;width:60mm;bottom:50mm;justify-content:center;font-size:9pt}
+.masjid-signature{right:19mm;left:auto;width:60mm;bottom:45mm;justify-content:center;font-size:9pt}
 .masjid-signature>div{min-width:55mm}
 .masjid-signature .signature-space{height:8mm}
 @media(max-width:700px){
@@ -313,7 +313,44 @@ input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){bord
  #print-area .basair-signature{bottom:43mm!important}
  #print-area .masjid-signature{bottom:50mm!important}
 }
-</style></head>
+</style>
+<style id="letterhead-precision-overrides">
+/* اصلاح میلی‌متری فیلدهای سربرگ بصائر */
+.letterhead-basair .meta-number{transform:translate(-7mm,1mm)!important}
+.letterhead-basair .meta-date{transform:translate(-8mm,1mm)!important}
+.letterhead-basair .meta-attachment{transform:translateY(1mm)!important}
+/* اصلاح محل مقادیر در سربرگ سیاه‌وسفید مسجد */
+.letterhead-masjid .meta-number{transform:translateY(6.8mm)!important}
+.letterhead-masjid .meta-date{transform:translateY(8.6mm)!important}
+.letterhead-masjid .meta-attachment{transform:translateY(8.6mm)!important}
+/* سربرگ اختصاصی با طراحی رسمی، مینیمال و چاپ‌پسند */
+.letterhead-free .free-letterhead-art{position:absolute;inset:0 0 auto;height:39mm;z-index:0;background:linear-gradient(115deg,#122c3a 0%,#1d4b50 58%,#2b665d 100%);overflow:hidden}
+.letterhead-free .free-head-orb{position:absolute;width:78mm;height:78mm;border:1px solid rgba(232,205,145,.35);border-radius:50%;left:-25mm;top:-48mm;box-shadow:0 0 0 8mm rgba(232,205,145,.05),0 0 0 16mm rgba(232,205,145,.035)}
+.letterhead-free .free-head-rule{position:absolute;left:0;right:0;bottom:0;height:1.4mm;background:linear-gradient(90deg,#d9bd7b,#f2e4bf,#d9bd7b)}
+.letterhead-free .free-header{position:absolute;z-index:1;top:7mm;right:16mm;left:16mm;height:27mm;display:flex;align-items:center;gap:7mm;color:#fff}
+.letterhead-free .free-logo-wrap,.letterhead-free .free-logo-placeholder{width:23mm;height:23mm;flex:0 0 23mm;border:1px solid rgba(255,255,255,.45);border-radius:4mm;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;padding:2mm}
+.letterhead-free .free-logo-wrap img{max-width:100%;max-height:100%;object-fit:contain}
+.letterhead-free .free-logo-placeholder{font-size:23pt;color:#e6d2a1}
+.letterhead-free .free-title-wrap{flex:1;text-align:right}
+.letterhead-free .free-kicker{font-size:7.5pt;letter-spacing:.5px;color:#e8d7ad;margin-bottom:1mm}
+.letterhead-free .free-title{font-size:16pt;font-weight:700;line-height:1.5;color:#fff}
+.letterhead-free .free-subtitle{font-size:8pt;color:#d6e5df;margin-top:1mm}
+.letterhead-free .free-header-mark{display:flex;gap:1.2mm;align-items:flex-end;height:17mm;opacity:.75}
+.letterhead-free .free-header-mark span{display:block;width:1.2mm;background:#e5cf9c;border-radius:2mm}
+.letterhead-free .free-header-mark span:nth-child(1){height:8mm}
+.letterhead-free .free-header-mark span:nth-child(2){height:13mm}
+.letterhead-free .free-header-mark span:nth-child(3){height:17mm}
+.letterhead-free .letter-meta-fields{top:43mm!important}
+.letterhead-free .letter-content{top:58mm!important}
+.letterhead-free .basair-signature{bottom:20mm}
+#saved-letter-preview{min-width:0;overflow:auto!important;-webkit-overflow-scrolling:touch}
+#saved-letter-preview .print-letter{transform:none!important;transform-origin:top right}
+@media(max-width:700px){
+ #saved-letter-preview{padding:8px!important}
+ #saved-letter-preview .print-letter{width:210mm!important;height:297mm!important;min-height:297mm!important}
+}
+</style>
+</head>
 <body class="bg-slate-100 text-slate-800 antialiased">
 
   <!-- LOGIN -->
@@ -1087,8 +1124,11 @@ function letterHTML(l) {
   if (!isFree && LETTERHEAD_IMAGES[isMasjid ? 'masjid' : 'basair']) {
     html += '<img class="letterhead-bg" src="' + LETTERHEAD_IMAGES[isMasjid ? 'masjid' : 'basair'] + '" alt="">';
   } else if (isFree) {
-    html += '<div class="letterhead-bg free-letterhead" style="background:#fff;border-bottom:2px solid #334155;"></div>';
-    html += '<div class="free-header" style="position:absolute;top:12mm;right:15mm;left:15mm;text-align:center;z-index:1;min-height:24mm;display:flex;align-items:center;justify-content:center;"><div style="font-size:14pt;font-weight:700;">' + esc(l.freeTitle || 'نامه با قالب اختصاصی') + '</div>' + (l.freeLogo ? '<img src="'+l.freeLogo+'" alt="لوگوی نامه" style="position:absolute;right:0;top:0;max-width:28mm;max-height:22mm;object-fit:contain">' : '') + '</div>';
+    html += '<div class="free-letterhead-art" aria-hidden="true"><span class="free-head-orb"></span><span class="free-head-rule"></span></div>';
+    html += '<div class="free-header">' +
+      (l.freeLogo ? '<div class="free-logo-wrap"><img src="'+l.freeLogo+'" alt="لوگو"></div>' : '<div class="free-logo-placeholder">✦</div>') +
+      '<div class="free-title-wrap"><div class="free-kicker">مکاتبات رسمی</div><div class="free-title">' + esc(l.freeTitle || 'نامه با قالب اختصاصی') + '</div><div class="free-subtitle">نامه اداری</div></div>' +
+      '<div class="free-header-mark"><span></span><span></span><span></span></div></div>';
   }
   html += '<div class="letter-meta-fields">';
   html += '<span class="meta-number">' + esc(number) + '</span>';
@@ -1180,7 +1220,7 @@ function renderLetterView(root, id) {
       '<button onclick="returnFromLetter()" class="text-sm text-slate-500 flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>بازگشت</button>' +
       '<div class="flex flex-wrap gap-2">' + actions + '</div></div>' +
     '<div class="grid lg:grid-cols-3 gap-4">' +
-      '<div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 letter-preview">' + letterHTML(l) + '</div>' +
+      '<div id="saved-letter-preview" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-2 sm:p-4 letter-preview overflow-auto">' + letterHTML(l) + '</div>' +
       '<div class="space-y-3">' +
         '<div class="bg-white rounded-2xl border border-slate-200 p-4"><h3 class="text-sm font-medium mb-3">اطلاعات سیستمی</h3><div class="space-y-2 text-sm">' +
           '<div class="flex justify-between gap-2"><span class="text-slate-500">وضعیت</span>' + statusBadge(l.status) + '</div>' +
@@ -1190,6 +1230,13 @@ function renderLetterView(root, id) {
         '</div></div>' + attHtml +
         threadHtml +
       '</div></div>';
+  requestAnimationFrame(function(){
+    var area=document.getElementById('saved-letter-preview');
+    var page=area&&area.querySelector('.print-letter');
+    if(!area||!page)return;
+    var scale=Math.min(1,Math.max(.25,(area.clientWidth-16)/793.7));
+    page.style.zoom=String(scale);
+  });
 }
 
 function openLetterPreviewById(id) {
