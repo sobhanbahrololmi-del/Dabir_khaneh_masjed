@@ -110,11 +110,15 @@
     .print-seal img { max-width:100%; max-height:100%; object-fit:contain; }
     .preview-shell { overflow:auto; max-width:100%; }
     @media(max-width:640px) {
-      .letter-preview { padding:10px!important; overflow:visible!important; }
-      .letter-preview .print-letter { width:100%!important; min-height:0!important; padding:18px 16px!important; margin:0!important; box-shadow:0 2px 12px rgba(15,23,42,.08)!important; font-size:13px!important; }
-      .letter-preview .print-letter-header h2 { font-size:16px!important; }
+      /* Keep real A4 proportions – do not compress the letterhead */
+      .letter-preview { padding:8px!important; overflow:auto!important; -webkit-overflow-scrolling:touch; }
+      .letter-preview .print-letter {
+        width:210mm!important; height:297mm!important; min-height:297mm!important;
+        padding:0!important; margin:0 auto!important;
+        box-shadow:0 2px 12px rgba(15,23,42,.12)!important;
+        transform-origin:top center;
+      }
       .letter-preview .print-body { line-height:2!important; overflow-wrap:anywhere; }
-      .letter-preview .print-meta { flex-wrap:wrap; }
       .print-signers { gap:14px; }
       .print-signer { max-width:100%; }
       .print-signature-line { width:145px; }
@@ -240,36 +244,50 @@ input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){bord
  line-height:1.9!important;font-size:10.5pt!important;direction:rtl!important;
 }
 #print-area img.letterhead-bg,.letter-preview img.letterhead-bg{max-width:none!important;max-height:none!important;width:100%!important;height:100%!important}\n.letterhead-bg{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:fill!important;z-index:0!important}
-/* ===== Fixed field positioning (Round 2) ===== */
-/* Basair: three fields under the title, centered */
-.letter-meta-fields{position:absolute;z-index:1;top:58mm;right:18mm;left:18mm;height:10mm;display:flex;align-items:center;justify-content:space-between;font-size:9pt;font-weight:600;color:#28231a}
+/* ===== Fixed field positioning (Round 2 - precise) ===== */
+/* Basair: values must sit inside the rounded pill boxes */
+.letter-meta-fields{
+  position:absolute;z-index:1;
+  top:61mm;                 /* +3mm from previous */
+  right:16mm;
+  left:16mm;
+  height:10mm;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:9pt;font-weight:600;color:#28231a;
+}
 .letter-meta-fields span{display:block;text-align:center;white-space:nowrap;overflow:hidden}
-.letter-meta-fields .meta-number{width:30%}.letter-meta-fields .meta-date{width:30%}.letter-meta-fields .meta-attachment{width:30%}
-.letter-content{position:absolute;z-index:1;right:27mm;left:27mm;top:78mm;bottom:40mm;overflow:hidden;font-size:10.5pt;line-height:2;text-align:justify}
+.letter-meta-fields .meta-number{width:30%; position:relative; left:-2mm;} /* +2mm left for number/پیش‌نویس */
+.letter-meta-fields .meta-date{width:30%}
+.letter-meta-fields .meta-attachment{width:30%}
+.letter-content{position:absolute;z-index:1;right:27mm;left:27mm;top:80mm;bottom:40mm;overflow:hidden;font-size:10.5pt;line-height:2;text-align:justify}
 
-/* Masjid: values must sit next to the left-side labels (شماره / تاریخ / پیوست) */
+/* Masjid: values next to labels on the LEFT of header */
 .letterhead-masjid .letter-meta-fields{
-  top:14mm;
+  top:18mm;                 /* +4mm down */
   right:auto;
-  left:14mm;
-  width:48mm;
+  left:11mm;                /* +3mm left */
+  width:50mm;
   height:22mm;
   display:flex;
   flex-direction:column;
   align-items:flex-start;
   justify-content:space-between;
   font-size:9pt;
-  gap:1mm;
+  gap:1.2mm;
   padding-right:0;
 }
 .letterhead-masjid .letter-meta-fields span{
   width:100%;
   text-align:right;
   min-width:0;
-  padding-right:2mm;
+  padding-right:1mm;
 }
-/* Content was too high – push it down so گیرنده / سازمان / موضوع sit in the correct place */
-.letterhead-masjid .letter-content{top:58mm;right:20mm;left:20mm;bottom:55mm}
+/* Content pushed down ~2cm so گیرنده / سازمان / موضوع / body sit correctly */
+.letterhead-masjid .letter-content{top:72mm;right:20mm;left:20mm;bottom:52mm}
+/* نامه آزاد */
+.letterhead-free .letter-meta-fields{top:28mm}
+.letterhead-free .letter-content{top:42mm;bottom:40mm}
+.letterhead-free .basair-signature{bottom:20mm}
 .letter-recipient{font-size:10pt;line-height:1.9;margin-bottom:5mm}
 .letter-recipient p{margin:0 0 1mm}
 .letter-salutation{margin:3mm 0 2mm;font-weight:500}
@@ -287,7 +305,10 @@ input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){bord
 .masjid-signature{right:25mm;left:auto;width:60mm;bottom:34mm;justify-content:center;font-size:9pt}
 .masjid-signature>div{min-width:55mm}
 .masjid-signature .signature-space{height:8mm}
-@media(max-width:700px){.letter-preview .print-letter{transform-origin:top right}}
+@media(max-width:700px){
+  .letter-preview{overflow:auto!important;-webkit-overflow-scrolling:touch}
+  .letter-preview .print-letter{transform-origin:top center;width:210mm!important;height:297mm!important;min-height:297mm!important}
+}
 @media print{
  @page{size:A4;margin:0}
  html,body{margin:0!important;padding:0!important;background:#fff!important}
@@ -503,6 +524,8 @@ function todayJalali() {
 
 function nextNumber(issuer) {
   issuer = issuer || 'basair';
+  // نامه آزاد شماره رسمی نمی‌گیرد
+  if (issuer === 'free') return null;
   var year = getCurrentYear();
   DB.settings = DB.settings || {};
   DB.settings.countersByIssuerYear = DB.settings.countersByIssuerYear || {};
@@ -742,9 +765,10 @@ function renderOutgoingForm(root, editId) {
         '<p class="text-xs font-semibold text-slate-500">مشخصات اصلی</p>' +
         '<div class="grid sm:grid-cols-2 gap-3">' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">صادرکننده <span class="text-rose-500">*</span></label>' +
-            '<select id="f-issuer" '+(letter&&letter.number?'disabled':'')+' class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">' +
-              '<option value="basair"' + ((letter && letter.issuer==='basair') || (!letter && (!replySource || replySource.issuer!=='masjid'))?' selected':'') + '>مجموعه تربیتی بصائر</option>' +
-              '<option value="masjid"' + ((letter && letter.issuer==='masjid') || (!letter && replySource && replySource.issuer==='masjid')?' selected':'') + '>مسجد بینایی</option></select></div>' +
+            '<select id="f-issuer" '+(letter&&letter.number?'disabled':'')+' onchange="toggleFooterOption()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">' +
+              '<option value="basair"' + ((letter && letter.issuer==='basair') || (!letter && (!replySource || (replySource.issuer!=='masjid'&&replySource.issuer!=='free')) )?' selected':'') + '>مجموعه تربیتی بصائر</option>' +
+              '<option value="masjid"' + ((letter && letter.issuer==='masjid') || (!letter && replySource && replySource.issuer==='masjid')?' selected':'') + '>مسجد بینایی</option>' +
+              '<option value="free"' + ((letter && letter.issuer==='free') || (!letter && replySource && replySource.issuer==='free')?' selected':'') + '>نامه آزاد</option></select></div>' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">تاریخ <span class="text-rose-500">*</span></label>' +
             '<input id="f-date" type="text" value="' + esc(letter && letter.date ? letter.date : todayJalali()) + '" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
           '<div class="sm:col-span-2"><label class="block text-xs font-medium text-slate-600 mb-1">گیرنده / سازمان <span class="text-rose-500">*</span></label>' +
@@ -768,7 +792,8 @@ function renderOutgoingForm(root, editId) {
       '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">' +
         '<p class="text-xs font-semibold text-slate-500">امضا و مهر</p>' +
         '<div class="grid sm:grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده اول</label><input id="f-signer" list="signature-roles" type="text" value="' + esc(letter && letter.signer ? letter.signer : '') + '" oninput="syncSignerProfile(1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده اول</label><input id="f-signer-role" type="text" list="signature-role-options" value="' + esc(letter && letter.signerRole ? letter.signerRole : '') + '" onchange="askDigitalSignature(1)" oninput="syncSignerProfile(1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div class="sm:col-span-2 flex flex-wrap items-center gap-3"><label class="text-xs flex items-center gap-2"><input id="f-use-digital" type="checkbox" '+(letter&&letter.useDigitalSignature?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده</label><span id="f-digital-hint" class="text-[11px] text-slate-500"></span></div><div id="signer-two" class="sm:col-span-2 grid sm:grid-cols-2 gap-3 '+(formSig>1?'':'hidden')+'"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده دوم</label><input id="f-signer2" type="text" value="'+esc(letter&&letter.signers&&letter.signers[1]?letter.signers[1].name:'')+'" oninput="syncSignerProfile(2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده دوم</label><input id="f-signer-role2" type="text" list="signature-role-options" value="'+esc(letter&&letter.signers&&letter.signers[1]?letter.signers[1].role:'')+'" onchange="askDigitalSignature(2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><label class="sm:col-span-2 text-xs flex items-center gap-2"><input id="f-use-digital2" type="checkbox" '+(letter&&letter.signers&&letter.signers[1]&&letter.signers[1].useDigital?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده امضاکننده دوم</label></div><datalist id="signature-roles">'+(DB.settings.signatureProfiles||[]).map(function(x){return '<option value="'+esc(x.name)+'">';}).join('')+'</datalist><datalist id="signature-role-options">'+(DB.settings.signatureProfiles||[]).map(function(x){return '<option value="'+esc(x.role)+'">';}).join('')+'</datalist></div>' +
-        '<label class="text-xs flex items-center gap-2"><input id="f-use-digital-seal" type="checkbox" '+(letter&&letter.useDigitalSeal?'checked':'')+'> استفاده از تصویر مهر ثبت‌شده</label>' + '<label class="text-xs flex items-center gap-2"><input id="f-use-footer" type="checkbox" onchange="if(this.checked)checkFooterAddr()" '+(letter&&letter.useFooter?'checked':'')+'> درج آدرس در پاورقی نامه (آدرس ثبت‌شده در تنظیمات)</label>' +
+        '<label class="text-xs flex items-center gap-2"><input id="f-use-digital-seal" type="checkbox" '+(letter&&letter.useDigitalSeal?'checked':'')+'> استفاده از تصویر مهر ثبت‌شده</label>' +
+        '<label id="f-footer-wrap" class="text-xs flex items-center gap-2" style="display:none"><input id="f-use-footer" type="checkbox" onchange="if(this.checked)checkFooterAddr()" '+(letter&&letter.useFooter?'checked':'')+'> درج آدرس در پاورقی نامه (فقط مسجد بینایی)</label>' +
         '<div class="flex gap-8">' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1.5">تعداد امضا</label><div class="flex items-center gap-2">' +
             '<button type="button" onclick="changeCount(\'sig\',-1)" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-lg leading-none">−</button>' +
@@ -795,6 +820,7 @@ function renderOutgoingForm(root, editId) {
     '</div>';
   attachDatePicker('f-date');
   renderAttachList();
+  if (typeof toggleFooterOption === 'function') toggleFooterOption();
 }
 
 function changeCount(type, delta) {
@@ -1053,13 +1079,20 @@ const LETTERHEAD_IMAGES = {
 function letterHTML(l) {
   var isOut = l.type === 'out';
   var isMasjid = l.issuer === 'masjid';
-  var issuerName = isMasjid ? 'مسجد بینایی' : 'مجموعه فرهنگی هنری بصائر';
-  var number = l.number ? formatNumber(l) : 'پیش‌نویس';
+  var isFree = l.issuer === 'free';
+  var issuerName = isMasjid ? 'مسجد بینایی' : (isFree ? 'نامه آزاد' : 'مجموعه فرهنگی هنری بصائر');
+  var number = isFree ? (l.number || '—') : (l.number ? formatNumber(l) : 'پیش‌نویس');
   var attachments = Array.isArray(l.attachments) ? l.attachments : [];
-  var signerRows = Array.isArray(l.signers) && l.signers.length ? l.signers : [{name:l.signer||'امام جماعت مسجد بینایی',role:l.signerRole||'',useDigital:l.useDigitalSignature}];
+  var signerRows = Array.isArray(l.signers) && l.signers.length ? l.signers : [{name:l.signer||'',role:l.signerRole||'',useDigital:l.useDigitalSignature}];
   var sigs = Math.max(1, l.sigCount || 1);
-  var html = '<article class="print-letter letterhead-' + (isMasjid ? 'masjid' : 'basair') + '">';
-  html += '<img class="letterhead-bg" src="' + LETTERHEAD_IMAGES[isMasjid ? 'masjid' : 'basair'] + '" alt="">';
+  var headClass = isMasjid ? 'masjid' : (isFree ? 'free' : 'basair');
+  var html = '<article class="print-letter letterhead-' + headClass + '">';
+  if (!isFree && LETTERHEAD_IMAGES[isMasjid ? 'masjid' : 'basair']) {
+    html += '<img class="letterhead-bg" src="' + LETTERHEAD_IMAGES[isMasjid ? 'masjid' : 'basair'] + '" alt="">';
+  } else if (isFree) {
+    html += '<div class="letterhead-bg free-letterhead" style="background:#fff;border-bottom:2px solid #334155;"></div>';
+    html += '<div class="free-header" style="position:absolute;top:12mm;right:15mm;left:15mm;text-align:center;z-index:1;"><div style="font-size:14pt;font-weight:700;">' + esc(l.freeTitle || 'نامه آزاد') + '</div></div>';
+  }
   html += '<div class="letter-meta-fields">';
   html += '<span class="meta-number">' + esc(number) + '</span>';
   html += '<span class="meta-date">' + esc(l.date || '—') + '</span>';
@@ -1084,14 +1117,20 @@ function letterHTML(l) {
   html += '</section>';
   if (isOut) {
     if (isMasjid) {
-      var sg = signerRows[0] || {name:'امام جماعت مسجد بینایی',role:'امام جماعت مسجد بینایی'};
+      // فقط یک امضاکننده سمت راست – نام و سمت بالاتر از محل امضا
+      var sg = signerRows[0] || {name:'',role:''};
       var sigImg = sg.useDigital ? signerImage(sg) : null;
-      html += '<div class="letter-signature masjid-signature"><div>' + (sigImg ? '<img src="' + sigImg + '" alt="امضا">' : '<div class="signature-space"></div>') + '<b>' + esc(sg.name || 'حجت‌الاسلام والمسلمین محبی') + '</b><span>' + esc(sg.role || 'امام جماعت مسجد بینایی') + '</span></div></div>';
+      html += '<div class="letter-signature masjid-signature"><div>' +
+        '<b>' + esc(sg.name || '') + '</b>' +
+        '<span>' + esc(sg.role || '') + '</span>' +
+        (sigImg ? '<img src="' + sigImg + '" alt="امضا">' : '<div class="signature-space"></div>') +
+        '</div></div>';
     } else {
       html += '<div class="letter-signature basair-signature">';
       for (var i=0; i<sigs; i++) {
         var sg2=signerRows[i]||{name:'',role:''};
         var sigImg2=sg2.useDigital?signerImage(sg2):null;
+        // نام و سمت بالاتر از محل امضا
         html += '<div class="letter-signer"><b>' + esc(sg2.name || 'امضاکننده') + '</b>' + (sg2.role?'<span>'+esc(sg2.role)+'</span>':'') + (sigImg2?'<img src="'+sigImg2+'" alt="امضا">':'<i></i>') + '</div>';
       }
       if (l.useDigitalSeal && (DB.settings.sealProfiles||[]).length) {
@@ -1669,12 +1708,12 @@ window.syncSignerProfile=function(n){var ne=document.getElementById(n===1?'f-sig
 if(p&&re&&!re.value)re.value=p.role;
 if(hint)hint.textContent=p?(p.role+(p.image?' · تصویر امضای ثبت‌شده موجود است':' · فقط نام و سمت ثبت شده است')):'برای این نام تصویر امضا ثبت نشده است';
 if(p&&p.image&&ck&&!ck.checked&&re&&re.value===p.role&&window._askedSignatureFor!==n+':'+p.id){window._askedSignatureFor=n+':'+p.id;ck.checked=confirm('برای '+p.name+' ('+p.role+') تصویر امضای ثبت‌شده وجود دارد. در خروجی این نامه استفاده شود؟')}};
-var _lh=window.letterHTML;window.letterHTML=function(l){var h=_lh(l);if(l.type!=='out'||!l.useFooter)return h;var a=((l.issuer==='masjid'?DB.settings.addressMasjid:DB.settings.addressBasair)||'').trim();if(!a)return h;
+var _lh=window.letterHTML;window.letterHTML=function(l){var h=_lh(l);if(l.type!=='out'||!l.useFooter||l.issuer!=='masjid')return h;var a=((DB.settings.addressMasjid)||'').trim();if(!a)return h;
 return h.replace(/<\/article>\s*$/,'<footer class="print-footer"><div><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 21s7-5.3 7-11a7 7 0 10-14 0c0 5.7 7 11 7 11zm0-8.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"/></svg>'+esc(a)+'</div></footer></article>')};
 var _rs=window.renderSettings;window.renderSettings=function(root){_rs(root);var box=root.querySelector('.max-w-5xl');if(!box)return;
 function ta(id,lbl,v){return '<label class="block text-xs font-medium text-slate-600">'+lbl+'<textarea id="'+id+'" rows="2" placeholder="مثلاً: خیابان … ، کوچه … ، مسجد بینایی" class="block w-full mt-1.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm leading-7">'+esc(v||'')+'</textarea></label>'}
-box.children[0].insertAdjacentHTML('afterend','<div class="bg-white rounded-2xl border border-slate-200 p-5"><h3 class="font-medium text-slate-900 mb-1">آدرس پاورقی نامه‌ها</h3><p class="text-xs text-slate-500 mb-4 leading-6">این آدرس پایین صفحه‌ی نامه‌های ارسالی چاپ می‌شود. اگر خالی بماند، پاورقی نمایش داده نمی‌شود.</p><div class="grid sm:grid-cols-2 gap-4 mb-4">'+ta('addr-basair','آدرس مجموعه تربیتی بصائر',DB.settings.addressBasair)+ta('addr-masjid','آدرس مسجد بینایی',DB.settings.addressMasjid)+'</div><button onclick="saveAddresses()" class="bg-primary-600 text-white text-sm font-medium px-4 py-2.5 rounded-xl">ذخیره آدرس‌ها</button></div>');box.insertAdjacentHTML('beforeend','<div class="rounded-2xl border-2 border-rose-200 bg-rose-50/60 p-5"><h3 class="font-semibold text-rose-700 mb-1">پاک‌سازی کامل داده‌ها</h3><p class="text-xs text-slate-600 mb-4 leading-6">همه‌ی نامه‌ها، پرونده‌ها، مخاطبان، امضاها و تنظیمات از این مرورگر پاک می‌شود و شماره‌گذاری از ابتدا شروع می‌شود. پیش از پاک‌سازی، به‌طور خودکار یک نسخه‌ی پشتیبان دانلود می‌شود.</p><button onclick="wipeAllData()" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl">پاک‌سازی کامل داده‌ها</button></div>')};
-window.saveAddresses=function(){DB.settings.addressBasair=document.getElementById('addr-basair').value.trim();DB.settings.addressMasjid=document.getElementById('addr-masjid').value.trim();if(save(DB))toast('آدرس‌ها ذخیره شد')};
+box.children[0].insertAdjacentHTML('afterend','<div class="bg-white rounded-2xl border border-slate-200 p-5"><h3 class="font-medium text-slate-900 mb-1">آدرس پاورقی (فقط مسجد بینایی)</h3><p class="text-xs text-slate-500 mb-4 leading-6">این آدرس فقط وقتی روی نامه مسجد تیک «درج آدرس در پاورقی» زده شود پایین صفحه چاپ می‌شود. برای نامه‌های مجموعه بصائر پاورقی وجود ندارد.</p><div class="mb-4">'+ta('addr-masjid','آدرس مسجد بینایی',DB.settings.addressMasjid)+'</div><button onclick="saveAddresses()" class="bg-primary-600 text-white text-sm font-medium px-4 py-2.5 rounded-xl">ذخیره آدرس</button></div>');box.insertAdjacentHTML('beforeend','<div class="rounded-2xl border-2 border-rose-200 bg-rose-50/60 p-5"><h3 class="font-semibold text-rose-700 mb-1">پاک‌سازی کامل داده‌ها</h3><p class="text-xs text-slate-600 mb-4 leading-6">همه‌ی نامه‌ها، پرونده‌ها، مخاطبان، امضاها و تنظیمات از این مرورگر پاک می‌شود و شماره‌گذاری از ابتدا شروع می‌شود. پیش از پاک‌سازی، به‌طور خودکار یک نسخه‌ی پشتیبان دانلود می‌شود.</p><button onclick="wipeAllData()" class="w-full sm:w-auto bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl">پاک‌سازی کامل داده‌ها</button></div>')};
+window.saveAddresses=function(){DB.settings.addressMasjid=document.getElementById('addr-masjid').value.trim();if(save(DB))toast('آدرس ذخیره شد')};
 })();
 </script>
 <script>
@@ -1700,7 +1739,15 @@ DB.cases=(DB.cases||[]).filter(function(c){return c.id!==l.caseId||DB.letters.so
 DB.letters.forEach(function(x){if(x.replyLetterId===id){x.replyLetterId=null;if(x.status==='replied')x.status='need_reply'}if(x.replyToId===id)x.replyToId=null;if(x.relatedLetterId===id)x.relatedLetterId=null});
 if(window._replyToId===id)window._replyToId=null;
 if(save(DB)){toast('نامه حذف شد');go(l.type==='out'?'outgoing':'incoming')}})};
-window.checkFooterAddr=function(){var i=document.getElementById('f-issuer'),a=i&&i.value==='masjid'?DB.settings.addressMasjid:DB.settings.addressBasair;if(!(a||'').trim())toast('برای این سربرگ هنوز آدرسی در تنظیمات ثبت نشده است')};
+window.toggleFooterOption=function(){
+  var wrap=document.getElementById('f-footer-wrap');
+  var sel=document.getElementById('f-issuer');
+  if(!wrap||!sel)return;
+  var isMasjid=sel.value==='masjid';
+  wrap.style.display=isMasjid?'flex':'none';
+  if(!isMasjid){var ck=document.getElementById('f-use-footer');if(ck)ck.checked=false;}
+};
+window.checkFooterAddr=function(){var a=(DB.settings.addressMasjid||'').trim();if(!a)toast('هنوز آدرسی برای مسجد بینایی در تنظیمات ثبت نشده است')};
 function delMsg(noun,name,extra){return 'آیا مطمئنید که می‌خواهید این '+noun+' حذف شود؟<br><b>'+esc(name||'')+'</b>'+(extra?'<br>'+extra:'')+'<br>این کار قابل بازگشت نیست.'}
 function viaConfirm(fn,title,msg){return function(){var a=arguments,self=this;askConfirm(title,msg.apply(null,a),function(){var oc=window.confirm;window.confirm=function(){return true};try{fn.apply(self,a)}finally{window.confirm=oc}})}}
 window.deleteContact=viaConfirm(window.deleteContact,'حذف مخاطب',function(id){var c=(DB.contacts||[]).find(function(x){return x.id===id}),linked=DB.letters.some(function(l){return l.contactId===id});return delMsg('مخاطب',c&&c.name,linked?'سوابق نامه‌ها حفظ می‌شوند.':'')});
