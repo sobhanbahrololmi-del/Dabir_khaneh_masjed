@@ -721,9 +721,11 @@ function renderOutgoingForm(root, editId) {
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">صادرکننده <span class="text-rose-500">*</span></label>' +
             '<select id="f-issuer" '+(letter&&letter.number?'disabled':'')+' class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">' +
               '<option value="basair"' + ((letter && letter.issuer==='basair') || (!letter && (!replySource || replySource.issuer!=='masjid'))?' selected':'') + '>مجموعه تربیتی بصائر</option>' +
-              '<option value="masjid"' + ((letter && letter.issuer==='masjid') || (!letter && replySource && replySource.issuer==='masjid')?' selected':'') + '>مسجد بینایی</option></select></div>' +
+              '<option value="masjid"' + ((letter && letter.issuer==='masjid') || (!letter && replySource && replySource.issuer==='masjid')?' selected':'') + '>مسجد بینایی</option>' +
+              '<option value="free"' + (letter && letter.issuer==='free'?' selected':'') + '>نامه آزاد</option></select><p class="text-[11px] text-slate-400 mt-1">نامه آزاد شماره ثبت و شناسه دبیرخانه نمی‌گیرد و با سربرگ دلخواه صادر می‌شود.</p></div>' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1">تاریخ <span class="text-rose-500">*</span></label>' +
             '<input id="f-date" type="text" value="' + esc(letter && letter.date ? letter.date : todayJalali()) + '" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div>' +
+          '<div id="free-letter-logo-box" class="sm:col-span-2 '+(letter&&letter.issuer==='free'?'':'hidden')+' rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3"><label class="block text-xs font-medium text-slate-700 mb-2">لوگوی نامه آزاد (اختیاری)</label><input id="f-free-logo" type="file" accept="image/*" onchange="loadFreeLetterLogo(this)" class="block w-full text-xs"><div id="free-logo-status" class="text-[11px] text-slate-500 mt-2">لوگو فقط برای همین نامه استفاده می‌شود.</div></div>' +
           '<div class="sm:col-span-2"><label class="block text-xs font-medium text-slate-600 mb-1">گیرنده / سازمان <span class="text-rose-500">*</span></label>' +
             '<div class="flex gap-2"><input id="f-receiver" type="text" readonly value="' + esc(letter && letter.receiver ? letter.receiver : (replySource ? replySource.sender : '')) + '" placeholder="مخاطبی انتخاب نشده" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50"><button type="button" onclick="openRecordPicker(\'contact\',\'f-receiver\')" class="shrink-0 px-3 rounded-xl border border-slate-200 text-sm">انتخاب مخاطب</button></div>' +
             '<input id="f-contact-id" type="hidden" value="' + esc(letter && letter.contactId ? letter.contactId : (replyContact ? replyContact.id : '')) + '"></div>' +
@@ -745,7 +747,7 @@ function renderOutgoingForm(root, editId) {
       '<div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">' +
         '<p class="text-xs font-semibold text-slate-500">امضا و مهر</p>' +
         '<div class="grid sm:grid-cols-2 gap-3"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده اول</label><input id="f-signer" list="signature-roles" type="text" value="' + esc(letter && letter.signer ? letter.signer : '') + '" oninput="syncSignerProfile(1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده اول</label><input id="f-signer-role" type="text" list="signature-role-options" value="' + esc(letter && letter.signerRole ? letter.signerRole : '') + '" onchange="askDigitalSignature(1)" oninput="syncSignerProfile(1)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div class="sm:col-span-2 flex flex-wrap items-center gap-3"><label class="text-xs flex items-center gap-2"><input id="f-use-digital" type="checkbox" '+(letter&&letter.useDigitalSignature?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده</label><span id="f-digital-hint" class="text-[11px] text-slate-500"></span></div><div id="signer-two" class="sm:col-span-2 grid sm:grid-cols-2 gap-3 '+(formSig>1?'':'hidden')+'"><div><label class="block text-xs font-medium text-slate-600 mb-1">نام امضاکننده دوم</label><input id="f-signer2" type="text" value="'+esc(letter&&letter.signers&&letter.signers[1]?letter.signers[1].name:'')+'" oninput="syncSignerProfile(2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><div><label class="block text-xs font-medium text-slate-600 mb-1">سمت امضاکننده دوم</label><input id="f-signer-role2" type="text" list="signature-role-options" value="'+esc(letter&&letter.signers&&letter.signers[1]?letter.signers[1].role:'')+'" onchange="askDigitalSignature(2)" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></div><label class="sm:col-span-2 text-xs flex items-center gap-2"><input id="f-use-digital2" type="checkbox" '+(letter&&letter.signers&&letter.signers[1]&&letter.signers[1].useDigital?'checked':'')+'> استفاده از تصویر امضای ثبت‌شده امضاکننده دوم</label></div><datalist id="signature-roles">'+(DB.settings.signatureProfiles||[]).map(function(x){return '<option value="'+esc(x.name)+'">';}).join('')+'</datalist><datalist id="signature-role-options">'+(DB.settings.signatureProfiles||[]).map(function(x){return '<option value="'+esc(x.role)+'">';}).join('')+'</datalist></div>' +
-        '<label class="text-xs flex items-center gap-2"><input id="f-use-digital-seal" type="checkbox" '+(letter&&letter.useDigitalSeal?'checked':'')+'> استفاده از تصویر مهر ثبت‌شده</label>' + '<label class="text-xs flex items-center gap-2"><input id="f-use-footer" type="checkbox" onchange="if(this.checked)checkFooterAddr()" '+(letter&&letter.useFooter?'checked':'')+'> درج آدرس در پاورقی نامه (آدرس ثبت‌شده در تنظیمات)</label>' +
+        '<label class="text-xs flex items-center gap-2"><input id="f-use-digital-seal" type="checkbox" '+(letter&&letter.useDigitalSeal?'checked':'')+'> استفاده از تصویر مهر ثبت‌شده</label>' + '<label class="text-xs flex items-center gap-2"><input id="f-use-footer" type="checkbox" onchange="if(this.checked)checkFooterAddr()" '+(letter&&letter.useFooter?'checked':'')+'> درج آدرس مسجد در پاورقی نامه (اختیاری)</label>' +
         '<div class="flex gap-8">' +
           '<div><label class="block text-xs font-medium text-slate-600 mb-1.5">تعداد امضا</label><div class="flex items-center gap-2">' +
             '<button type="button" onclick="changeCount(\'sig\',-1)" class="w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 text-lg leading-none">−</button>' +
@@ -898,7 +900,7 @@ function consolidateLegacyCases(){
     canonical.letterIds=group.map(function(l){return l.id;});
   });
   DB.cases.forEach(function(c){c.letterIds=(c.letterIds||[]).filter(function(id){return DB.letters.some(function(l){return l.id===id&&l.caseId===c.id;});});});
-  DB.letters.forEach(function(l){if(!l.caseId)linkLetterToCase(l);else{var c=DB.cases.find(function(x){return x.id===l.caseId;});if(c&&c.letterIds.indexOf(l.id)<0)c.letterIds.push(l.id);}});
+  DB.letters.forEach(function(l){if((l.issuer||'basair')==='free'){l.caseId=null;return;}if(!l.caseId)linkLetterToCase(l);else{var c=DB.cases.find(function(x){return x.id===l.caseId;});if(c&&c.letterIds.indexOf(l.id)<0)c.letterIds.push(l.id);}});
 }
 function renameCase(id){
   var c=(DB.cases||[]).find(function(x){return x.id===id;});if(!c)return;
@@ -1163,7 +1165,102 @@ function printLetterNow(){
   var doc=frame.contentDocument;
   frame.onload=function(){setTimeout(function(){try{frame.contentWindow.focus();frame.contentWindow.print();}catch(e){toast('بازکردن پنجره چاپ ناموفق بود');}setTimeout(function(){if(frame.parentNode)frame.parentNode.removeChild(frame);},1800);},350);};
   doc.open();
-  doc.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'<style>@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{font-family:Vazirmatn,system-ui,sans-serif}#print-area{display:block!important;position:static!important;width:210mm!important;max-width:210mm!important;margin:0!important;padding:0!important;overflow:visible!important}#print-area .print-letter{box-sizing:border-box!important;position:relative!important;display:block!important;width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:hidden!important;font-size:10.5pt!important;line-height:1.9!important}.print-signature-seal{break-inside:avoid!important;margin-top:24px!important}.print-attachments{break-inside:avoid!important}</style></head><body><div id="print-area">'+letterHTML(letter)+'</div></body></html>');
+  doc.write('<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'<style>@page{size:A4;margin:0}html,body{margin:0!important;padding:0!important;background:#fff!important;color:#111!important}body{font-family:Vazirmatn,system-ui,sans-serif}#print-area{display:block!important;position:static!important;width:210mm!important;max-width:210mm!important;margin:0!important;padding:0!important;overflow:visible!important}#print-area .print-letter{box-sizing:border-box!important;position:relative!important;display:block!important;width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:0!important;box-shadow:none!important;overflow:hidden!important;font-size:10.5pt!important;line-height:1.9!important}.print-signature-seal{break-inside:avoid!important;margin-top:24px!important}.print-attachments{break-inside:avoid!important}</style></head><body><div id="print-area">'+letterHTML(letter)+'</div>
+<style id="letterhead-final-fix">
+/* A4 remains true-size on every screen; phones scroll/zoom instead of squeezing the page. */
+.letter-preview{overflow:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;display:block!important;max-width:100%!important}
+.letter-preview .print-letter{width:210mm!important;min-width:210mm!important;height:297mm!important;min-height:297mm!important;max-width:none!important;margin:0 auto!important;flex:none!important;transform:none!important}
+.letter-meta-fields{direction:rtl!important;display:grid!important;grid-template-columns:1fr 1fr 1fr!important;align-items:center!important;gap:2mm!important}
+.letter-meta-fields span{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+.letter-meta-fields .meta-number,.letter-meta-fields .meta-date,.letter-meta-fields .meta-attachment{width:auto!important}
+.letterhead-masjid .letter-meta-fields{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;gap:2mm!important;left:28mm!important;right:auto!important;top:11mm!important;width:38mm!important;height:28mm!important;font-size:9pt!important}
+.letterhead-masjid .letter-meta-fields span{width:100%!important;text-align:right!important;white-space:nowrap!important}
+.print-footer{position:absolute!important;right:20mm!important;left:20mm!important;bottom:8mm!important;margin:0!important;padding-top:2mm!important}
+.print-footer>div{border-top:1px solid #9ca3af!important;padding-top:2mm!important;text-align:center!important;font-size:8.5pt!important;line-height:1.7!important}
+.letter-content{box-sizing:border-box!important;overflow:hidden!important;overflow-wrap:anywhere!important;word-break:normal!important}
+.letter-recipient{line-height:1.9!important;margin-bottom:5mm!important}
+.letter-body{line-height:2.15!important;text-align:justify!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+.letterhead-masjid .letter-content{top:49mm!important;right:23mm!important;left:23mm!important;bottom:64mm!important}
+.masjid-signature{right:25mm!important;left:auto!important;bottom:30mm!important;width:auto!important;max-width:150mm!important;display:flex!important;flex-direction:row!important;gap:12mm!important;justify-content:flex-start!important;text-align:right!important}
+.masjid-signature>div{min-width:52mm!important;max-width:65mm!important;text-align:right!important}
+.masjid-signature .signature-space{height:18mm!important;width:48mm!important}
+.masjid-signature b{margin-top:0!important;font-size:10pt!important}
+.masjid-signature span{font-size:9pt!important;color:#333!important}
+.basair-signature{bottom:22mm!important;right:24mm!important;left:24mm!important;justify-content:flex-start!important;gap:15mm!important}
+.letter-signer{min-width:42mm!important;max-width:58mm!important;text-align:center!important}
+.letter-signer i,.signature-space{height:18mm!important}
+.letter-seal{width:22mm!important;height:22mm!important;object-fit:contain!important}
+.letterhead-free .letter-free-head{position:absolute;top:14mm;right:20mm;left:20mm;min-height:32mm;border-bottom:1px solid #cbd5e1;display:flex;align-items:center;gap:8mm;padding-bottom:5mm}
+.letterhead-free .letter-free-head img{width:28mm;height:28mm;object-fit:contain}
+.letterhead-free .letter-free-title{font-size:16pt;font-weight:700;color:#1e293b}
+.letterhead-free .letter-meta-fields{top:50mm!important;right:20mm!important;left:20mm!important;height:8mm!important}
+.letterhead-free .letter-content{top:64mm!important;right:23mm!important;left:23mm!important;bottom:48mm!important}
+.letterhead-free .letter-signature{bottom:22mm!important;right:25mm!important;left:25mm!important}
+@media(max-width:700px){
+ .letter-preview{padding:8px!important;overflow-x:auto!important;overflow-y:auto!important}
+ .letter-preview .print-letter{width:210mm!important;min-width:210mm!important;max-width:none!important;transform:none!important;font-size:10.5pt!important}
+ #modal-root>div{padding:6px!important}
+ #modal-root>div>div{max-height:96dvh!important}
+ #print-area{max-width:100%!important}
+}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{width:210mm!important;height:297mm!important;margin:0!important;padding:0!important}
+ #print-area{width:210mm!important;height:297mm!important;overflow:hidden!important;margin:0!important;padding:0!important}
+ #print-area .print-letter{width:210mm!important;min-width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;transform:none!important;box-shadow:none!important;overflow:hidden!important}
+}
+</style>
+<script id="letterhead-final-behavior">
+(function(){
+  var oldRenderOutgoing=window.renderOutgoingForm;
+  var oldCollect=window.collectOutgoingForm;
+  var oldSaveOutgoing=window.saveOutgoing;
+  window._freeLetterLogoData=null;
+  window.loadFreeLetterLogo=function(input){var f=input&&input.files&&input.files[0];if(!f)return;if(f.size>1500000){toast('حجم لوگو حداکثر ۱٫۵ مگابایت باشد');input.value='';return;}readFileAsDataURL(f).then(function(data){window._freeLetterLogoData=data;var st=document.getElementById('free-logo-status');if(st)st.textContent='لوگوی انتخاب‌شده آماده استفاده است.';});};
+  window.renderOutgoingForm=function(root,id){window._freeLetterLogoData=null;oldRenderOutgoing(root,id);var sel=document.getElementById('f-issuer');if(!sel)return;var box=document.getElementById('free-letter-logo-box');function sync(){if(box)box.classList.toggle('hidden',sel.value!=='free');var foot=document.getElementById('f-use-footer');if(foot){var lab=foot.closest('label');if(lab)lab.classList.toggle('hidden',sel.value!=='masjid');}var seal=document.getElementById('f-use-digital-seal');if(seal){var lab2=seal.closest('label');if(lab2)lab2.classList.toggle('hidden',sel.value==='free');}}
+    sel.addEventListener('change',sync);sync();
+    var l=id&&DB.letters.find(function(x){return x.id===id;});if(l&&l.issuer==='free'&&l.freeLogo){window._freeLetterLogoData=l.freeLogo;var st=document.getElementById('free-logo-status');if(st)st.textContent='لوگوی قبلی این نامه حفظ شده است؛ برای تغییر، فایل دیگری انتخاب کنید.';}
+  };
+  window.collectOutgoingForm=function(){var d=oldCollect();d.freeLogo=window._freeLetterLogoData||((document.getElementById('f-edit-id')&&DB.letters.find(function(x){return x.id===document.getElementById('f-edit-id').value;} )||{}).freeLogo)||null;return d;};
+  window.saveOutgoing=function(final){var data=window.collectOutgoingForm();if(data.issuer!=='free')return oldSaveOutgoing(final);if(!validateOutgoing(data))return;var editId=document.getElementById('f-edit-id').value;var letter=editId?DB.letters.find(function(x){return x.id===editId;}):null;if(editId&&!letter)return;if(!letter){letter={id:uid(),type:'out',createdAt:Date.now(),status:'draft',number:null};DB.letters.push(letter);}Object.keys(data).forEach(function(k){letter[k]=data[k];});letter.issuer='free';letter.number=null;letter.caseId=null;letter.status=final?'issued':'draft';letter.issuedAt=final?Date.now():null;letter.freeLogo=data.freeLogo||null;if(!save(DB))return;window._replyToId=null;toast(final?'نامه آزاد ذخیره و آماده استفاده شد':'پیش‌نویس نامه آزاد ذخیره شد');go('letter-view',letter.id);};
+  window.letterHTML=function(l){
+    var isOut=l.type==='out',kind=l.issuer||'basair',isMasjid=kind==='masjid',isFree=kind==='free';
+    var name=isMasjid?'مسجد بینایی':isFree?'نامه آزاد':'مجموعه فرهنگی هنری بصائر';
+    var bg=!isFree?LETTERHEAD_IMAGES[isMasjid?'masjid':'basair']:'';
+    var no=isFree?'بدون شناسه ثبت':(l.number?formatNumber(l):'پیش‌نویس');
+    var att=Array.isArray(l.attachments)?l.attachments:[];
+    var signers=Array.isArray(l.signers)&&l.signers.length?l.signers:[{name:l.signer||'حجت‌الاسلام والمسلمین محبی',role:l.signerRole||'امام جماعت مسجد بینایی',useDigital:l.useDigitalSignature}];
+    var h='<article class="print-letter letterhead-'+(isFree?'free':isMasjid?'masjid':'basair')+'">';
+    if(bg)h+='<img class="letterhead-bg" src="'+bg+'" alt="">';
+    if(isFree)h+='<header class="letter-free-head">'+(l.freeLogo?'<img src="'+l.freeLogo+'" alt="لوگو">':'')+'<div><div class="letter-free-title">'+esc(l.freeTitle||'')+'</div><div style="font-size:9pt;color:#64748b;margin-top:2mm">نامه آزاد · فاقد شماره ثبت دبیرخانه</div></div></header>';
+    h+='<div class="letter-meta-fields"><span class="meta-number">'+esc(no)+'</span><span class="meta-date">'+esc(l.date||'—')+'</span><span class="meta-attachment">'+(att.length?'دارد':'ندارد')+'</span></div>';
+    h+='<section class="letter-content">';
+    if(isOut){h+='<div class="letter-recipient"><p><b>گیرنده:</b> '+esc(l.person?(l.person+(l.role?'، '+l.role:'')):(l.receiver||'—'))+'</p>'+(l.receiver&&l.person?'<p><b>سازمان:</b> '+esc(l.receiver)+'</p>':'')+'<p><b>موضوع:</b> '+esc(l.subject||'—')+'</p></div><p class="letter-salutation">'+esc(l.salutation||(l.person?((l.role?l.role+' ':'')+l.person+' محترم'):(l.receiver?'مدیریت محترم '+l.receiver:'')))+'</p><div class="letter-body">'+esc(l.body||'')+'</div>';
+    }else{h+='<div class="letter-recipient"><p><b>فرستنده:</b> '+esc(l.sender||'—')+'</p>'+(l.originNo?'<p><b>شماره نامه مبدأ:</b> '+esc(l.originNo)+'</p>':'')+'<p><b>موضوع:</b> '+esc(l.subject||'—')+'</p></div><div class="letter-body incoming-body">'+esc(l.body||'')+'</div>';}
+    if(att.length)h+='<div class="letter-attachments"><b>پیوست:</b> '+att.map(function(a){return esc(a.name)}).join('، ')+'</div>';
+    h+='</section>';
+    if(isOut){
+      if(isMasjid){h+='<div class="letter-signature masjid-signature">';for(var mi=0;mi<Math.max(1,l.sigCount||1);mi++){var sg=signers[mi]||{};var im=sg.useDigital?signerImage(sg):null;h+='<div><b>'+esc(sg.name||(mi===0?'حجت‌الاسلام والمسلمین محبی':'امضاکننده دوم'))+'</b><span>'+esc(sg.role||(mi===0?'امام جماعت مسجد بینایی':''))+'</span>'+(im?'<img src="'+im+'" alt="امضا">':'<div class="signature-space"></div>')+'</div>';}h+='</div>';}
+      else{h+='<div class="letter-signature basair-signature">';for(var i=0;i<Math.max(1,l.sigCount||1);i++){var si=signers[i]||{};var sig=si.useDigital?signerImage(si):null;h+='<div class="letter-signer"><b>'+esc(si.name||'امضاکننده')+'</b>'+(si.role?'<span>'+esc(si.role)+'</span>':'')+(sig?'<img src="'+sig+'" alt="امضا">':'<i></i>')+'</div>';}
+        if(l.useDigitalSeal&&(DB.settings.sealProfiles||[]).length){var seal=DB.settings.sealProfiles[0];if(seal&&seal.image)h+='<img class="letter-seal" src="'+seal.image+'" alt="مهر">';}h+='</div>';}
+    }
+    h+='</article>';
+    if(isOut&&isMasjid&&l.useFooter){var addr=(DB.settings.addressMasjid||'').trim();if(addr)h=h.replace('</article>','<footer class="print-footer"><div>'+esc(addr)+'</div></footer></article>');}
+    return h;
+  };
+  // Hide obsolete logo-upload controls; fixed letterhead artwork is embedded in the app.
+  var oldSettings=window.renderSettings;
+  window.renderSettings=function(root){oldSettings(root);var box=root.querySelector('.max-w-5xl');if(!box)return;var first=box.children[0];if(first&&/لوگوی سربرگ‌ها/.test(first.textContent))first.remove();var addr=box.querySelector('#addr-basair');if(addr){var wrap=addr.closest('label');if(wrap)wrap.remove();}var saveBtn=box.querySelector('button[onclick="saveAddresses()"]');if(saveBtn)saveBtn.textContent='ذخیره آدرس مسجد';var grid=box.querySelector('.grid.sm\\:grid-cols-2');if(grid)grid.classList.remove('sm:grid-cols-2');var p=box.querySelector('p');if(p&&p.textContent.indexOf('شمارنده سال')>=0){p.innerHTML=p.innerHTML.replace(/بصائر:.*? · مسجد:/,'مسجد:');}};
+  window.saveAddresses=function(){DB.settings.addressMasjid=(document.getElementById('addr-masjid')||{}).value||'';if(save(DB))toast('آدرس پاورقی مسجد ذخیره شد');};
+  window.checkFooterAddr=function(){var i=document.getElementById('f-issuer');if(!i||i.value!=='masjid')return;var a=DB.settings.addressMasjid||'';if(!a.trim())toast('برای مسجد هنوز آدرسی در تنظیمات ثبت نشده است');};
+  var oldEnsureCase=window.ensureLetterCase;window.ensureLetterCase=function(letter){if(letter&&letter.issuer==='free'){letter.caseId=null;return null;}return oldEnsureCase(letter);};
+  var oldFormatNumber=window.formatNumber;window.formatNumber=function(letter){if(letter&&letter.issuer==='free')return 'نامه آزاد · بدون شناسه';return oldFormatNumber(letter);};
+  // A mobile preview gets an A4-sized scrollable canvas, never a distorted mini-page.
+  var oldOpenPreview=window.openLetterPreview;window.openLetterPreview=function(l){oldOpenPreview(l);var shell=document.getElementById('print-area');if(shell){shell.style.overflowX='auto';shell.style.webkitOverflowScrolling='touch';}};
+})();
+</script>
+
+</body></html>');
   doc.close();
 }
 
